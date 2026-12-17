@@ -416,6 +416,44 @@ def apply_patch(data, patch):
 
 # ---------------------------------------------------------------- Gemini 调用
 
+def summarize_api_error(raw):
+    """从 Gemini 的错误 JSON 里提取配额、重试信息，返回 dict（解析失败返回 None）。"""
+    try:
+        err = (json.loads(raw) or {}).get("error") or {}
+    except Exception:
+        return None
+    info = {"message": (err.get("message") or "").strip(), "status": err.get("status") or "",
+            "quota_ids": [], "retry_delay": None, "notes": []}
+    if err.get("description"):
+        info["notes"].append(str(err["description"]))
+    for d in err.get("details") or []:
+        if not isinstance(d, dict):
+            continue
+        t = str(d.get("@type") or "")
+        if t.endswith("QuotaFailure"):
+            for v in d.get("violations") or []:
+                if not isinstance(v, dict):
+                    continue
+                qid = str(v.get("quotaId") or "")
+                metric = str(v.get("quotaMetric") or "")
+                if qid:
+                    info["quota_ids"].append(qid)
+                line = " / ".join(x for x in (metric, qid) if x)
+                if v.get("description"):
+                    line += f"（{v['description']}）"
+                if line:
+                    info["notes"].append(line)
+        elif t.endswith("RetryInfo"):
+            mm = re.match(r"(\d+(?:\.\d+)?)s", str(d.get("retryDelay") or ""))
+            if mm:
+                info["retry_delay"] = float(mm.group(1))
+        elif t.endswith("ErrorInfo"):
+            for k, v in (d.get("metadata") or {}).items():
+                if k in ("quota_limit", "quota_limit_value", "quota_metric", "service", "reason", "description"):
+                    info["notes"].append(f"{k}={v}")
+    return info
+
+
 def call_gemini(prompt):
     key = (os.environ.get("GEMINI_API_KEY") or "").strip()
     if not key:
@@ -440,8 +478,13 @@ def call_gemini(prompt):
             with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as resp:
                 return json.loads(resp.read().decode("utf-8")), model
         except urllib.error.HTTPError as e:
-            detail = e.read().decode("utf-8", "replace")[:800]
-            last_err = f"HTTP {e.code}: {detail}"
+            raw = e.read().decode("utf-8", "replace")
+            detail = raw[:800]
+            info = summarize_api_error(raw)
+            last_err = f"HTTP {e.code}: {raw[:2000]}"
+            if info:
+                msg = "；".join(x for x in [info["status"], *info["notes"]] if x)
+                log(f"Gemini 错误详情（{e.code}）：{msg or info['message']}")
             # 模型已下线时，Google 会在报错里给出替代模型名（use models/xxx），按提示自动换一次
             if e.code == 404 and attempt == 1:
                 m = re.search(r"use\s+(?:the\s+)?models/([A-Za-z0-9._-]+)", detail)
@@ -457,8 +500,26 @@ def call_gemini(prompt):
                 payload["tools"] = [{"google_search_retrieval": {}}]
                 log("google_search 工具被拒，降级为 google_search_retrieval 重试")
                 continue
+            if e.code == 429:
+                qids = (info or {}).get("quota_ids") or []
+                notes = " ".join((info or {}).get("notes") or []).lower()
+                if any("perday" in q.lower() or "per_day" in q.lower() for q in qids):
+                    raise RuntimeError(
+                        "调用 Gemini 失败：免费层今日配额已用尽（每日配额在太平洋时间午夜重置，即北京时间约 16:00）。"
+                        + (" 涉及配额：" + ", ".join(qids) if qids else "")
+                        + f" 原始响应：{detail[:500]}"
+                    )
+                if any(k in notes for k in ("grounding", "search")) and not any("minute" in q.lower() for q in qids):
+                    raise RuntimeError(
+                        "调用 Gemini 失败：Google 搜索 grounding 配额受限。"
+                        + (" 涉及配额：" + ", ".join(qids) if qids else "")
+                        + f" 原始响应：{detail[:500]}"
+                    )
             if e.code in (429, 500, 502, 503, 504) and attempt < 3:
                 wait = 20 * attempt
+                rd = (info or {}).get("retry_delay")
+                if e.code == 429 and rd:
+                    wait = int(min(max(rd, 5), 90))
                 log(f"Gemini 返回 {e.code}，{wait}s 后重试（第 {attempt} 次）")
                 time.sleep(wait)
                 continue
