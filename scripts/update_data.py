@@ -11,7 +11,10 @@
 
 环境变量：
   GEMINI_API_KEY  必填，仓库 Secrets 中配置
-  GEMINI_MODEL    可选，默认 gemini-3.5-flash-lite（可在仓库 Variables 里配置覆盖）
+  GEMINI_MODEL    可选，默认 gemini-2.5-flash-lite（可在仓库 Variables 里配置覆盖）
+                  注意：本脚本依赖 Google 搜索 grounding。免费层只有 Gemini 2 / 2.5 系列
+                  有搜索接地额度（1,500 RPD），Gemini 3 及以上模型免费层搜索接地配额为 0，
+                  所以默认模型必须选 2.5 系列；模型本身调用额度 20 RPD，每天跑一次足够。
 """
 
 from __future__ import annotations
@@ -36,7 +39,7 @@ TODAY_S = TODAY.isoformat()
 SINCE_S = (TODAY - dt.timedelta(days=6)).isoformat()
 END_SOON_S = (TODAY + dt.timedelta(days=60)).isoformat()
 
-DEFAULT_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_MODEL = "gemini-2.5-flash-lite"  # 需支持免费层 Google 搜索 grounding，3.x 系列免费层无此额度
 API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 HTTP_TIMEOUT = 300
 
@@ -490,6 +493,16 @@ def call_gemini(prompt):
                 m = re.search(r"use\s+(?:the\s+)?models/([A-Za-z0-9._-]+)", detail)
                 if m and m.group(1) != model:
                     new_model = m.group(1)
+                    # 3.x/4.x 在免费层没有 Google 搜索接地额度，自动换过去只会 429，直接说明原因
+                    if re.match(r"gemini-[34](?:[.\-]|$)", new_model):
+                        raise RuntimeError(
+                            f"调用 Gemini 失败：模型 {model} 当前项目不可用（Google 提示改用 {new_model}）。"
+                            "免费层只有 Gemini 2 / 2.5 系列有 Google 搜索接地额度（1,500 RPD），"
+                            "Gemini 3 及以上模型的免费层搜索接地配额为 0；新建项目可能没有 2.5 系列访问权限。"
+                            "可尝试在仓库 Variables 里把 GEMINI_MODEL 设为其他 2.x 模型（如 gemini-2.5-flash），"
+                            "或改用付费层、或改用外部搜索方案。"
+                            f" 原始响应：{detail[:500]}"
+                        )
                     log(f"模型 {model} 不可用，按 Google 提示改用 {new_model} 重试（建议把默认模型改为它）")
                     model = new_model
                     url = f"{API_BASE}/{model}:generateContent"
@@ -511,7 +524,8 @@ def call_gemini(prompt):
                     )
                 if any(k in notes for k in ("grounding", "search")) and not any("minute" in q.lower() for q in qids):
                     raise RuntimeError(
-                        "调用 Gemini 失败：Google 搜索 grounding 配额受限。"
+                        "调用 Gemini 失败：Google 搜索 grounding 配额受限（免费层仅 Gemini 2 / 2.5 有搜索接地额度，Gemini 3 及以上为 0；"
+                        "请确认 GEMINI_MODEL 是 gemini-2.5-flash-lite 之类的 2.x 模型）。"
                         + (" 涉及配额：" + ", ".join(qids) if qids else "")
                         + f" 原始响应：{detail[:500]}"
                     )
@@ -530,7 +544,11 @@ def call_gemini(prompt):
                 time.sleep(15 * attempt)
                 continue
             break
-    raise RuntimeError(f"调用 Gemini 失败：{last_err}")
+    hint = ""
+    if last_err and last_err.startswith("HTTP 429"):
+        hint = ("\n提示：常见原因是免费层搜索接地配额不可用（免费层仅 Gemini 2 / 2.5 有额度，3 及以上为 0），"
+                "请确认 GEMINI_MODEL 为 gemini-2.5-flash-lite 等 2.x 模型；或该模型今日调用配额已用尽（北京时间约 16:00 重置）。")
+    raise RuntimeError(f"调用 Gemini 失败：{last_err}{hint}")
 
 
 def extract_result(resp):
