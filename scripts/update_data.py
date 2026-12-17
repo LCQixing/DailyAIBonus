@@ -615,7 +615,8 @@ def call_gemini(prompt):
     url = f"{API_BASE}/{model}:generateContent"
     payload = {
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 16384},
+        # 要求模型直接输出 JSON，避免夹带说明文字 / markdown 代码块导致解析失败
+        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 16384, "responseMimeType": "application/json"},
     }
 
     last_err = None
@@ -828,7 +829,24 @@ def main():
         resp, model = call_gemini(prompt)
         text, finish = extract_result(resp)
         log(f"模型 {model} 返回 {len(text)} 字符，finishReason={finish}")
-        patch = parse_json_object(text)
+        try:
+            patch = parse_json_object(text)
+        except ValueError as e:
+            log(f"模型输出无法解析为 JSON（{e}）；原始输出前 400 字符：{text[:400]!r}")
+            log("附带纠错提示重新调用模型一次...")
+            repair_prompt = prompt + (
+                "\n\n【重要】你上一次的输出无法被程序解析为 JSON 对象。"
+                "请重新输出，且只输出一个严格的 JSON 对象：不要代码块标记（```）、不要任何解释文字、"
+                "字符串内的双引号必须转义，不能有尾逗号。"
+            )
+            resp, model = call_gemini(repair_prompt)
+            text, finish = extract_result(resp)
+            log(f"重试后模型 {model} 返回 {len(text)} 字符，finishReason={finish}")
+            try:
+                patch = parse_json_object(text)
+            except ValueError as e2:
+                log(f"重试后仍无法解析为 JSON（{e2}）；原始输出前 400 字符：{text[:400]!r}")
+                raise
         new_data, changed, report = apply_patch(data, patch)
     except Exception as e:
         log(f"更新失败：{e}")
