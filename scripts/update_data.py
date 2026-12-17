@@ -11,7 +11,7 @@
 
 环境变量：
   GEMINI_API_KEY  必填，仓库 Secrets 中配置
-  GEMINI_MODEL    可选，默认 gemini-2.5-flash（可在仓库 Variables 里配置覆盖）
+  GEMINI_MODEL    可选，默认 gemini-3.5-flash-lite（可在仓库 Variables 里配置覆盖）
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ TODAY_S = TODAY.isoformat()
 SINCE_S = (TODAY - dt.timedelta(days=6)).isoformat()
 END_SOON_S = (TODAY + dt.timedelta(days=60)).isoformat()
 
-DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 HTTP_TIMEOUT = 300
 
@@ -442,6 +442,16 @@ def call_gemini(prompt):
         except urllib.error.HTTPError as e:
             detail = e.read().decode("utf-8", "replace")[:800]
             last_err = f"HTTP {e.code}: {detail}"
+            # 模型已下线时，Google 会在报错里给出替代模型名（use models/xxx），按提示自动换一次
+            if e.code == 404 and attempt == 1:
+                m = re.search(r"use\s+(?:the\s+)?models/([A-Za-z0-9._-]+)", detail)
+                if m and m.group(1) != model:
+                    new_model = m.group(1)
+                    log(f"模型 {model} 不可用，按 Google 提示改用 {new_model} 重试（建议把默认模型改为它）")
+                    model = new_model
+                    url = f"{API_BASE}/{model}:generateContent"
+                    payload["tools"] = [{"google_search": {}}]
+                    continue
             # 旧版 API 不认 google_search 这个工具名时，降级为 google_search_retrieval 再试
             if e.code == 400 and payload["tools"] == [{"google_search": {}}] and "google_search" in detail:
                 payload["tools"] = [{"google_search_retrieval": {}}]
