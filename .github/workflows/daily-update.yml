@@ -1,0 +1,59 @@
+name: 每日更新免费福利数据
+
+on:
+  schedule:
+    # UTC 04:00 = 北京时间 12:00；GitHub 的 schedule 偶有几分钟到十几分钟延迟
+    - cron: "0 4 * * *"
+  # 也可以在 Actions 页面手动触发一次，验证配置
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 拉取仓库
+        uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 检查 Secrets
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::仓库未配置 GEMINI_API_KEY，请在 Settings → Secrets and variables → Actions 中添加"
+            exit 1
+          fi
+
+      - name: 核查并更新 data.json
+        id: update
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # 可选：在仓库 Variables 里配置 GEMINI_MODEL 覆盖默认模型（gemini-2.5-flash）
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+        run: python scripts/update_data.py
+
+      - name: 提交并推送 data.json
+        env:
+          COMMIT_MSG: ${{ steps.update.outputs.commit_message }}
+        run: |
+          if git diff --quiet -- data.json; then
+            echo "data.json 无变化，跳过提交"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          git commit -m "${COMMIT_MSG:-data: 每日更新 $(TZ=Asia/Shanghai date +%F)}"
+          git push

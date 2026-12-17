@@ -1,0 +1,651 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""freebie-site 每日数据更新脚本（供 GitHub Actions 调用，仅依赖 Python 标准库）。
+
+流程：
+1. 读取仓库根目录的 data.json；
+2. 调用 Gemini API（开启 Google 搜索 grounding）核查近 7 天内各免费福利的变化；
+3. 把模型返回的补丁（ops: add/update/remove，changes: 时间线）逐条校验后应用到内存中的数据；
+4. 只有在确有可核实变动时才写回 data.json，并通过 GITHUB_OUTPUT 输出 commit_message；
+   无变动时不动文件，工作流中的提交步骤会跳过。
+
+环境变量：
+  GEMINI_API_KEY  必填，仓库 Secrets 中配置
+  GEMINI_MODEL    可选，默认 gemini-2.5-flash（可在仓库 Variables 里配置覆盖）
+"""
+
+from __future__ import annotations
+
+import copy
+import datetime as dt
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA_FILE = ROOT / "data.json"
+
+BJ_TZ = dt.timezone(dt.timedelta(hours=8))
+TODAY = dt.datetime.now(BJ_TZ).date()
+TODAY_S = TODAY.isoformat()
+SINCE_S = (TODAY - dt.timedelta(days=6)).isoformat()
+END_SOON_S = (TODAY + dt.timedelta(days=60)).isoformat()
+
+DEFAULT_MODEL = "gemini-2.5-flash"
+API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
+HTTP_TIMEOUT = 300
+
+CATS = ("api", "tool", "vps", "host", "domain", "program")
+TYPES = ("forever", "new", "trial", "apply")
+STATUS = ("ok", "check", "ending")
+KINDS = ("down", "ending", "up", "move")
+ITEM_KEYS = ("id", "c", "n", "o", "d", "t", "card", "cn", "v", "u", "s", "end")
+REQUIRED_KEYS = ("id", "c", "n", "o", "d", "t", "card", "cn", "v", "u", "s")
+
+ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,39}$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# v 字段历史上存在 "2026-11"、"2026" 这类不完整写法，校验时兼容，但新增条目必须写完整日期
+V_RE = re.compile(r"^(\d{4})(?:-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?)?$")
+
+MAX_OPS = 8          # 单日最多采纳的操作数（模型给出更多则整批拒绝）
+MAX_REMOVES = 3      # 单日最多删除条目数
+MAX_CHANGE_ENTRIES = 4
+MAX_LEN = {"n": 40, "o": 50, "d": 200, "x": 80}
+
+PROMPT_TEMPLATE = """你是一个「免费福利清单」网站的每日数据维护员。今天是 {{today}}（北京时间），需要核查最近 7 天（{{since}} 起）与清单条目相关的免费福利变化。
+
+data.json 记录了 AI 与云服务领域的免费福利：免费 API 额度、免费 AI 编程工具、免费云服务器、免费托管、免费域名、扶持计划。部分条目可能已经过时。请**实际使用 Google 搜索**核查，不要凭记忆回答。
+
+【优先核查】
+1. s 为 "check" 的条目（待复核）；
+2. 带 end 字段、且 end 在 {{today}} 之后 60 天内（即 {{end_soon}} 前）或已经过去的活动；
+3. t 为 "new" 或 "trial" 的条目（新用户赠送 / 限时活动最容易过期）；
+4. changes 里最近事件的后续进展（活动延期、额度再次调整、服务改名或迁移）；
+5. 近期新出现、值得收录的免费福利（用 add 新增）。
+
+【判定原则】
+- 只采纳官方来源（官网、官方定价页、官方文档/公告/博客）能核实的信息；第三方报道只能当线索，须以官方页面为准。
+- 事实不确定时不要改；数字、日期必须有依据。
+- 只记录实质变化：额度增减、免费层下线或新增、截止日期变更、计费规则调整、产品改名或迁移。措辞润色、无依据的传闻一律不改。
+- 如果最近 7 天没有可核实的实质变化：ops 和 changes 都返回空数组，并在 summary 里说明核查了哪些条目。
+- 回答会被程序直接解析并写入公开网站，禁止编造；每条操作都要给出 reason 和官方 source。
+
+【字段规范（沿用现有格式）】
+- id：唯一标识，小写字母/数字/连字符，如 gemini-api
+- c：分类，取值 api / tool / vps / host / domain / program
+  （api=免费 Token / 大模型 API，tool=AI 编程工具，vps=云服务器，host=网站托管，domain=免费域名，program=扶持计划）
+- n：名称，建议 ≤ 30 字（品牌 + 产品名）
+- o：一句话核心额度/价格，建议 ≤ 40 字
+- d：补充说明：限制、坑、注意事项，1–3 句，建议 ≤ 120 字
+- t：forever=永久免费，new=新用户赠送，trial=限时活动，apply=申请制
+- card：true=需绑卡，false=无需信用卡，null=不确定
+- cn：true=国内可直连，false=不可
+- v：最近核实日期，YYYY-MM-DD
+- u：官方入口，https:// 开头
+- s：ok=已核实，check=待复核，ending=活动即将截止
+- end（可选）：截止日期 YYYY-MM-DD，仅限时活动/试用使用；活动结束但免费层仍存在时不要 remove，更新说明与日期即可；确认免费福利本身已取消/下线时才 remove
+
+【输出格式】只输出一个 JSON 对象，不要 markdown 代码块，不要任何额外文字：
+{{"ops":[...],"changes":[...],"summary":"..."}}
+- ops 元素：
+  新增：{{"op":"add","id":"...","item":{{完整字段 id,c,n,o,d,t,card,cn,v,u,s，可选 end}},"reason":"中文依据","source":"https://..."}}
+  修改：{{"op":"update","id":"...","item":{{只写要改的字段，不含 id}},"reason":"中文依据","source":"https://..."}}
+  删除：{{"op":"remove","id":"...","reason":"中文依据","source":"https://..."}}
+- changes 元素：{{"d":"YYYY-MM-DD","x":"中文一句话说明（≤ 50 字）","k":"down|ending|up|move"}}
+  down=缩水/下线/加价，ending=即将截止，up=新增/加量/免费，move=迁移/改名/调整
+- ops 最多 8 条；changes 最多 4 条，只记录重大变化，没有就给 []
+- update 时如果已核实到最新信息，把 v 设为 "{{today}}"
+
+【当前 data.json】
+{{data}}
+"""
+
+
+def log(msg):
+    print(msg, flush=True)
+
+
+def parse_date(s):
+    try:
+        return dt.date.fromisoformat(s)
+    except Exception:
+        return None
+
+
+def valid_v(s):
+    """v / 核实日期：允许 YYYY-MM-DD、YYYY-MM、YYYY，但不能晚于今天。"""
+    if not isinstance(s, str):
+        return False
+    m = V_RE.match(s)
+    if not m:
+        return False
+    year = int(m.group(1))
+    if year < 2020 or year > TODAY.year:
+        return False
+    if m.group(2) and m.group(3) and not parse_date(s):
+        return False
+    return s <= TODAY_S
+
+
+# ---------------------------------------------------------------- 校验
+
+def validate_item(item):
+    """校验一条 item，返回 (errors, normalized)。"""
+    if not isinstance(item, dict):
+        return ["item 不是 JSON 对象"], None
+    errs = []
+    extra = sorted(set(item) - set(ITEM_KEYS))
+    if extra:
+        errs.append(f"含未知字段 {extra}")
+    missing = [k for k in REQUIRED_KEYS if k not in item]
+    if missing:
+        errs.append(f"缺少字段 {missing}")
+    if errs:
+        return errs, None
+
+    out = {}
+
+    iid = item["id"]
+    if not isinstance(iid, str) or not ID_RE.match(iid):
+        errs.append(f"id 非法: {iid!r}")
+    out["id"] = iid
+
+    if item["c"] not in CATS:
+        errs.append(f"c 非法: {item['c']!r}")
+    out["c"] = item["c"]
+
+    for k in ("n", "o", "d"):
+        v = item[k]
+        if not isinstance(v, str) or not v.strip():
+            errs.append(f"{k} 需为非空字符串")
+            continue
+        v = v.strip()
+        if "\n" in v or "\r" in v:
+            errs.append(f"{k} 不能包含换行")
+        if len(v) > MAX_LEN[k]:
+            errs.append(f"{k} 超过 {MAX_LEN[k]} 字（当前 {len(v)} 字）")
+        out[k] = v
+
+    if item["t"] not in TYPES:
+        errs.append(f"t 非法: {item['t']!r}")
+    out["t"] = item["t"]
+
+    card = item["card"]
+    if not (card is None or isinstance(card, bool)):
+        errs.append("card 只能是 true / false / null")
+    out["card"] = card
+
+    if not isinstance(item["cn"], bool):
+        errs.append("cn 需为布尔值")
+    out["cn"] = bool(item["cn"])
+
+    v = item["v"]
+    if not valid_v(v):
+        errs.append(f"v 需为 YYYY-MM-DD（兼容 YYYY-MM / YYYY）且不晚于今天的日期: {v!r}")
+    out["v"] = v
+
+    u = item["u"]
+    if not (isinstance(u, str) and u.startswith("https://") and not re.search(r"\s", u) and len(u) <= 200):
+        errs.append(f"u 需为 https:// 开头的单行链接: {u!r}")
+    out["u"] = u
+
+    if item["s"] not in STATUS:
+        errs.append(f"s 非法: {item['s']!r}")
+    out["s"] = item["s"]
+
+    if item.get("end") is not None:
+        e = item["end"]
+        if not (isinstance(e, str) and DATE_RE.match(e) and parse_date(e)):
+            errs.append(f"end 需为 YYYY-MM-DD 有效日期: {e!r}")
+        else:
+            out["end"] = e
+
+    return errs, out
+
+
+def validate_change(ch):
+    if not isinstance(ch, dict):
+        return ["change 不是 JSON 对象"], None
+    errs = []
+    extra = sorted(set(ch) - {"d", "x", "k"})
+    if extra:
+        errs.append(f"含未知字段 {extra}")
+    d, x, k = ch.get("d"), ch.get("x"), ch.get("k")
+    if not (isinstance(d, str) and DATE_RE.match(d) and parse_date(d)):
+        errs.append(f"d 需为 YYYY-MM-DD 有效日期: {d!r}")
+    if k not in KINDS:
+        errs.append(f"k 非法: {k!r}")
+    if not isinstance(x, str) or not x.strip():
+        errs.append("x 需为非空字符串")
+    else:
+        x = x.strip()
+        if "\n" in x or "\r" in x:
+            errs.append("x 不能包含换行")
+        if len(x) > MAX_LEN["x"]:
+            errs.append(f"x 超过 {MAX_LEN['x']} 字（当前 {len(x)} 字）")
+    if errs:
+        return errs, None
+    return [], {"d": d, "x": x, "k": k}
+
+
+# ---------------------------------------------------------------- 序列化（保持原文件排版）
+
+def _item_line(it):
+    ordered = {k: it[k] for k in ITEM_KEYS if k in it}
+    return json.dumps(ordered, ensure_ascii=False, separators=(",", ":"))
+
+
+def _change_line(ch):
+    ordered = {k: ch[k] for k in ("d", "x", "k")}
+    return json.dumps(ordered, ensure_ascii=False, separators=(",", ":"))
+
+
+def dump_data(data):
+    """按 data.json 既有排版输出：顶层不缩进，每个 item / change 占一行，
+    item 按分类分组、组间空一行，末尾带换行，LF 换行符。"""
+    order = list(CATS)
+    for it in data["items"]:
+        if it.get("c") not in order:
+            order.append(it.get("c"))
+
+    blocks = []
+    for c in order:
+        block = [it for it in data["items"] if it.get("c") == c]
+        if block:
+            blocks.append(block)
+
+    lines = ["{", f'"updated":{json.dumps(data["updated"])},', '"items":[']
+    for bi, block in enumerate(blocks):
+        if bi > 0:
+            lines.append("")
+        for li, it in enumerate(block):
+            last = bi == len(blocks) - 1 and li == len(block) - 1
+            lines.append(_item_line(it) + ("" if last else ","))
+    lines.append("],")
+    lines.append('"changes":[')
+    for i, ch in enumerate(data["changes"]):
+        last = i == len(data["changes"]) - 1
+        lines.append(_change_line(ch) + ("" if last else ","))
+    lines.append("]")
+    lines.append("}")
+    return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------- 应用补丁
+
+def apply_patch(data, patch):
+    """把模型返回的补丁应用到 data 的副本。返回 (new_data, changed, report)。"""
+    if not isinstance(patch, dict):
+        raise ValueError("模型输出不是 JSON 对象")
+    ops = patch.get("ops")
+    chs = patch.get("changes")
+    if ops is None:
+        ops = []
+    if chs is None:
+        chs = []
+    if not isinstance(ops, list) or not isinstance(chs, list):
+        raise ValueError("ops / changes 需为 JSON 数组")
+    if len(ops) > MAX_OPS:
+        raise ValueError(f"模型一次给出 {len(ops)} 条 ops，超过上限 {MAX_OPS}，为安全起见本次不应用")
+
+    report = {
+        "summary": str(patch.get("summary") or "").strip(),
+        "applied": [],
+        "dropped": [],
+        "added_changes": [],
+        "skipped_changes": [],
+    }
+    new = copy.deepcopy(data)
+    by_id = {it["id"]: i for i, it in enumerate(new["items"])}
+    removes = 0
+
+    for idx, op in enumerate(ops):
+        tag = f"ops[{idx}]"
+        if not isinstance(op, dict):
+            report["dropped"].append(f"{tag}: 不是 JSON 对象")
+            continue
+        kind, oid = op.get("op"), op.get("id")
+        item = op.get("item")
+        reason = str(op.get("reason") or "").strip()
+        source = str(op.get("source") or "").strip()
+        if kind not in ("add", "update", "remove"):
+            report["dropped"].append(f"{tag}: op 非法 {kind!r}")
+            continue
+        if not isinstance(oid, str) or not ID_RE.match(oid):
+            report["dropped"].append(f"{tag}: id 非法 {oid!r}")
+            continue
+        if not reason:
+            report["dropped"].append(f"{tag} {oid}: 缺少 reason")
+            continue
+        if source and not source.startswith("https://"):
+            report["dropped"].append(f"{tag} {oid}: source 不是 https 链接")
+            continue
+
+        if kind == "add":
+            if oid in by_id:
+                report["dropped"].append(f"{tag} add {oid}: id 已存在，应改用 update")
+                continue
+            if not isinstance(item, dict):
+                report["dropped"].append(f"{tag} add {oid}: 缺少 item")
+                continue
+            item = dict(item)
+            item["id"] = oid
+            errs, clean = validate_item(item)
+            if errs:
+                report["dropped"].append(f"{tag} add {oid}: " + "; ".join(errs))
+                continue
+            if not DATE_RE.match(clean["v"]):
+                report["dropped"].append(f"{tag} add {oid}: 新增条目的 v 需为完整日期 YYYY-MM-DD")
+                continue
+            pos = len(new["items"])
+            for i in range(len(new["items"]) - 1, -1, -1):
+                if new["items"][i].get("c") == clean["c"]:
+                    pos = i + 1
+                    break
+            new["items"].insert(pos, clean)
+            by_id = {it["id"]: i for i, it in enumerate(new["items"])}
+            report["applied"].append({"op": "add", "id": oid, "reason": reason, "source": source})
+
+        elif kind == "update":
+            if oid not in by_id:
+                report["dropped"].append(f"{tag} update {oid}: 条目不存在")
+                continue
+            if not isinstance(item, dict) or not item:
+                report["dropped"].append(f"{tag} update {oid}: 缺少 item")
+                continue
+            fields = {k: v for k, v in item.items() if k != "id"}
+            unknown = sorted(set(fields) - set(ITEM_KEYS))
+            if unknown:
+                report["dropped"].append(f"{tag} update {oid}: 含未知字段 {unknown}")
+                continue
+            cur = new["items"][by_id[oid]]
+            merged = dict(cur)
+            merged.update(fields)
+            errs, clean = validate_item(merged)
+            if errs:
+                report["dropped"].append(f"{tag} update {oid}: " + "; ".join(errs))
+                continue
+            if clean == cur:
+                report["dropped"].append(f"{tag} update {oid}: 内容无变化，忽略")
+                continue
+            new["items"][by_id[oid]] = clean
+            report["applied"].append({"op": "update", "id": oid, "reason": reason, "source": source})
+
+        else:  # remove
+            if oid not in by_id:
+                report["dropped"].append(f"{tag} remove {oid}: 条目不存在")
+                continue
+            removes += 1
+            if removes > MAX_REMOVES:
+                report["dropped"].append(f"{tag} remove {oid}: 单日删除超过 {MAX_REMOVES} 条，忽略")
+                continue
+            del new["items"][by_id[oid]]
+            by_id = {it["id"]: i for i, it in enumerate(new["items"])}
+            report["applied"].append({"op": "remove", "id": oid, "reason": reason, "source": source})
+
+    existing_x = {c["x"].strip() for c in new["changes"]}
+    added = []
+    for idx, ch in enumerate(chs):
+        errs, clean = validate_change(ch)
+        if errs:
+            report["dropped"].append(f"changes[{idx}]: " + "; ".join(errs))
+            continue
+        if clean["x"] in existing_x:
+            report["skipped_changes"].append(clean)
+            continue
+        if len(added) >= MAX_CHANGE_ENTRIES:
+            report["dropped"].append(f"changes[{idx}]: 超过每日最多 {MAX_CHANGE_ENTRIES} 条，忽略")
+            continue
+        existing_x.add(clean["x"])
+        added.append(clean)
+    if added:
+        new["changes"] = added + new["changes"]
+        new["changes"].sort(key=lambda c: c["d"], reverse=True)
+        report["added_changes"] = added
+
+    changed = bool(report["applied"] or report["added_changes"])
+    if changed:
+        new["updated"] = TODAY_S
+    return new, changed, report
+
+
+# ---------------------------------------------------------------- Gemini 调用
+
+def call_gemini(prompt):
+    key = (os.environ.get("GEMINI_API_KEY") or "").strip()
+    if not key:
+        raise RuntimeError("未配置 GEMINI_API_KEY：请在仓库 Settings → Secrets and variables → Actions 中添加 secret GEMINI_API_KEY")
+    model = (os.environ.get("GEMINI_MODEL") or "").strip() or DEFAULT_MODEL
+    url = f"{API_BASE}/{model}:generateContent"
+    payload = {
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "tools": [{"google_search": {}}],
+        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 16384},
+    }
+
+    last_err = None
+    for attempt in range(1, 4):
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        req = urllib.request.Request(url, data=body, method="POST", headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": key,
+            "User-Agent": "freebie-site-updater/1.0",
+        })
+        try:
+            with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as resp:
+                return json.loads(resp.read().decode("utf-8")), model
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode("utf-8", "replace")[:800]
+            last_err = f"HTTP {e.code}: {detail}"
+            # 旧版 API 不认 google_search 这个工具名时，降级为 google_search_retrieval 再试
+            if e.code == 400 and payload["tools"] == [{"google_search": {}}] and "google_search" in detail:
+                payload["tools"] = [{"google_search_retrieval": {}}]
+                log("google_search 工具被拒，降级为 google_search_retrieval 重试")
+                continue
+            if e.code in (429, 500, 502, 503, 504) and attempt < 3:
+                wait = 20 * attempt
+                log(f"Gemini 返回 {e.code}，{wait}s 后重试（第 {attempt} 次）")
+                time.sleep(wait)
+                continue
+            break
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            last_err = f"网络错误: {e}"
+            if attempt < 3:
+                time.sleep(15 * attempt)
+                continue
+            break
+    raise RuntimeError(f"调用 Gemini 失败：{last_err}")
+
+
+def extract_result(resp):
+    cands = resp.get("candidates") or []
+    if not cands:
+        fb = (resp.get("promptFeedback") or {}).get("blockReason")
+        raise RuntimeError(f"Gemini 未返回候选结果（blockReason={fb}）")
+    cand = cands[0]
+    finish = cand.get("finishReason")
+    parts = (cand.get("content") or {}).get("parts") or []
+    text = "".join(p.get("text", "") for p in parts if isinstance(p, dict) and not p.get("thought"))
+    sources = []
+    seen = set()
+    for ch in ((cand.get("groundingMetadata") or {}).get("groundingChunks") or []):
+        w = (ch or {}).get("web") or {}
+        uri = w.get("uri")
+        if uri and uri not in seen:
+            seen.add(uri)
+            sources.append({"title": w.get("title") or "", "uri": uri})
+    if finish == "MAX_TOKENS":
+        raise RuntimeError("Gemini 输出被 MAX_TOKENS 截断，未得到完整 JSON")
+    if not text.strip():
+        raise RuntimeError(f"Gemini 返回空文本（finishReason={finish}）")
+    return text, sources, finish
+
+
+def parse_json_object(text):
+    t = text.strip()
+    candidates = []
+    fence = re.search(r"```(?:json)?\s*(.*?)```", t, re.S)
+    if fence:
+        candidates.append(fence.group(1).strip())
+    candidates.append(t)
+    for cand in candidates:
+        try:
+            obj = json.loads(cand)
+            if isinstance(obj, dict):
+                return obj
+        except Exception:
+            pass
+    start = t.find("{")
+    end = t.rfind("}")
+    while start != -1 and end > start:
+        try:
+            obj = json.loads(t[start:end + 1])
+            if isinstance(obj, dict):
+                return obj
+        except Exception:
+            pass
+        end = t.rfind("}", 0, end)
+    raise ValueError("无法从模型输出中解析出 JSON 对象")
+
+
+# ---------------------------------------------------------------- 输出
+
+def _md_cell(s):
+    return str(s).replace("|", "\\|").replace("\n", " ").strip()
+
+
+def write_step_summary(text):
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(text if text.endswith("\n") else text + "\n")
+
+
+def build_markdown(model, data_before, new_data, changed, report, sources):
+    lines = [f"## freebie-site 每日更新 {TODAY_S}（模型 `{model}`）", ""]
+    if not changed:
+        lines.append("**今日无可核实的变动，未修改 data.json。**")
+    else:
+        lines.append(f"**已更新 data.json**：条目 {len(data_before['items'])} → {len(new_data['items'])} 条，"
+                     f"时间线新增 {len(report['added_changes'])} 条。")
+    summary = report.get("summary") or "（模型未给出总结）"
+    lines += ["", f"模型总结：{summary}", ""]
+
+    if report["applied"]:
+        lines += ["### 已应用的操作", "", "| 操作 | id | 依据 | 来源 |", "| --- | --- | --- | --- |"]
+        for a in report["applied"]:
+            lines.append(f"| {a['op']} | `{a['id']}` | {_md_cell(a['reason'])} | {_md_cell(a['source'] or '-')} |")
+        lines.append("")
+
+    if report["added_changes"]:
+        lines += ["### 时间线新增", ""]
+        for c in report["added_changes"]:
+            lines.append(f"- `{c['d']}` [{c['k']}] {c['x']}")
+        lines.append("")
+
+    if report["dropped"]:
+        lines += ["### 被跳过的内容（未写入）", ""]
+        for d in report["dropped"]:
+            lines.append(f"- {d}")
+        lines.append("")
+
+    if sources:
+        lines += ["### 搜索引用", ""]
+        for s in sources[:15]:
+            title = _md_cell(s["title"]) or s["uri"]
+            lines.append(f"- [{title}]({s['uri']})")
+        if len(sources) > 15:
+            lines.append(f"- …另有 {len(sources) - 15} 条")
+        lines.append("")
+    return "\n".join(lines)
+
+
+def _gh_output(**kv):
+    path = os.environ.get("GITHUB_OUTPUT")
+    if not path:
+        return
+    with open(path, "a", encoding="utf-8") as f:
+        for k, v in kv.items():
+            v = str(v).replace("\n", " ").strip()
+            if v:
+                f.write(f"{k}={v}\n")
+
+
+# ---------------------------------------------------------------- main
+
+def main():
+    if not DATA_FILE.exists():
+        log(f"找不到 {DATA_FILE}")
+        return 1
+
+    raw_text = DATA_FILE.read_text(encoding="utf-8")
+    try:
+        data = json.loads(raw_text)
+    except Exception as e:
+        log(f"data.json 不是合法 JSON：{e}")
+        return 1
+    for k in ("updated", "items", "changes"):
+        if k not in data:
+            log(f"data.json 缺少字段 {k}")
+            return 1
+    if len(data["items"]) < 20:
+        log(f"data.json 条目数异常（{len(data['items'])} < 20），中止")
+        return 1
+
+    prompt = PROMPT_TEMPLATE
+    prompt = prompt.replace("{{today}}", TODAY_S).replace("{{since}}", SINCE_S).replace("{{end_soon}}", END_SOON_S)
+    prompt = prompt.replace("{{data}}", dump_data(data))
+
+    log(f"开始更新：{TODAY_S}，当前 {len(data['items'])} 条，prompt {len(prompt)} 字符")
+    try:
+        resp, model = call_gemini(prompt)
+        text, sources, finish = extract_result(resp)
+        log(f"模型返回 {len(text)} 字符，finishReason={finish}，搜索引用 {len(sources)} 条")
+        patch = parse_json_object(text)
+        new_data, changed, report = apply_patch(data, patch)
+    except Exception as e:
+        log(f"更新失败：{e}")
+        write_step_summary(f"## freebie-site 每日更新 {TODAY_S} 失败\n\n```\n{e}\n```\n")
+        return 1
+
+    write_step_summary(build_markdown(model, data, new_data, changed, report, sources))
+
+    if not changed:
+        log(f"今日无变化：{report.get('summary') or '（无总结）'}")
+        for d in report["dropped"]:
+            log(f"  [跳过] {d}")
+        _gh_output(changed="false")
+        return 0
+
+    # 写回前的最终校验
+    ids = [it["id"] for it in new_data["items"]]
+    if len(ids) != len(set(ids)):
+        log("校验失败：出现重复 id，中止写入")
+        return 1
+    if len(ids) < 20:
+        log(f"校验失败：更新后条目数异常（{len(ids)}），中止写入")
+        return 1
+    out_text = dump_data(new_data)
+    json.loads(out_text)  # 必须能被解析
+    DATA_FILE.write_bytes(out_text.encode("utf-8"))
+
+    _gh_output(changed="true", commit_message=f"data: 每日更新 {TODAY_S}")
+    log(f"已写入 data.json：条目 {len(data['items'])} → {len(new_data['items'])}，"
+        f"应用 {len(report['applied'])} 条操作，时间线新增 {len(report['added_changes'])} 条")
+    for a in report["applied"]:
+        log(f"  [{a['op']}] {a['id']} — {a['reason']}")
+    for c in report["added_changes"]:
+        log(f"  [timeline] {c['d']} {c['k']} {c['x']}")
+    for d in report["dropped"]:
+        log(f"  [跳过] {d}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
