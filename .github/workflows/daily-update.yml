@@ -30,9 +30,14 @@ jobs:
       - name: 检查 Secrets
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
         run: |
           if [ -z "$GEMINI_API_KEY" ]; then
             echo "::error::仓库未配置 GEMINI_API_KEY，请在 Settings → Secrets and variables → Actions 中添加"
+            exit 1
+          fi
+          if [ -z "$TAVILY_API_KEY" ]; then
+            echo "::error::仓库未配置 TAVILY_API_KEY，请在 Settings → Secrets and variables → Actions 中添加（https://app.tavily.com 免费注册）"
             exit 1
           fi
 
@@ -40,7 +45,8 @@ jobs:
         id: update
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          # 可选：在仓库 Variables 里配置 GEMINI_MODEL 覆盖默认模型（gemini-2.5-flash-lite，需支持免费层搜索接地）
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          # 可选：在仓库 Variables 里配置 GEMINI_MODEL 覆盖默认模型（gemini-3.5-flash-lite）
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
         run: python scripts/update_data.py
 

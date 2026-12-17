@@ -4,17 +4,18 @@
 
 流程：
 1. 读取仓库根目录的 data.json；
-2. 调用 Gemini API（开启 Google 搜索 grounding）核查近 7 天内各免费福利的变化；
-3. 把模型返回的补丁（ops: add/update/remove，changes: 时间线）逐条校验后应用到内存中的数据；
-4. 只有在确有可核实变动时才写回 data.json，并通过 GITHUB_OUTPUT 输出 commit_message；
+2. 用 Tavily 搜索 API（免费层每月 1,000 credits）按当日轮换计划搜索相关动态；
+3. 把搜索结果附进 prompt，调用 Gemini（不带 Google 搜索接地）核查并产出补丁；
+4. 把模型返回的补丁（ops: add/update/remove，changes: 时间线）逐条校验后应用到内存中的数据；
+5. 只有在确有可核实变动时才写回 data.json，并通过 GITHUB_OUTPUT 输出 commit_message；
    无变动时不动文件，工作流中的提交步骤会跳过。
 
 环境变量：
   GEMINI_API_KEY  必填，仓库 Secrets 中配置
-  GEMINI_MODEL    可选，默认 gemini-2.5-flash-lite（可在仓库 Variables 里配置覆盖）
-                  注意：本脚本依赖 Google 搜索 grounding。免费层只有 Gemini 2 / 2.5 系列
-                  有搜索接地额度（1,500 RPD），Gemini 3 及以上模型免费层搜索接地配额为 0，
-                  所以默认模型必须选 2.5 系列；模型本身调用额度 20 RPD，每天跑一次足够。
+  TAVILY_API_KEY  必填，仓库 Secrets 中配置（https://app.tavily.com 免费注册）
+  GEMINI_MODEL    可选，默认 gemini-3.5-flash-lite（可在仓库 Variables 里配置覆盖）
+                  注：不使用 Gemini 原生 Google 搜索接地——免费层只有旧 2.x 系列有搜索接地额度，
+                  3.x 及以上为 0/0；搜索改由 Tavily 提供，模型只负责阅读资料并输出补丁。
 """
 
 from __future__ import annotations
@@ -39,9 +40,14 @@ TODAY_S = TODAY.isoformat()
 SINCE_S = (TODAY - dt.timedelta(days=6)).isoformat()
 END_SOON_S = (TODAY + dt.timedelta(days=60)).isoformat()
 
-DEFAULT_MODEL = "gemini-2.5-flash-lite"  # 需支持免费层 Google 搜索 grounding，3.x 系列免费层无此额度
+DEFAULT_MODEL = "gemini-3.5-flash-lite"  # 不依赖原生搜索接地，3.x 免费层（15 RPM / 500 RPD）即可
 API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 HTTP_TIMEOUT = 300
+TAVILY_URL = "https://api.tavily.com/search"
+TAVILY_TIMEOUT = 40
+MAX_SEARCH_QUERIES = 10   # 每天最多搜索条数（basic 1 credit/条，月耗 ≤ 300，远低于免费层 1,000）
+RESULTS_PER_QUERY = 4
+SNIPPET_LEN = 500
 
 CATS = ("api", "tool", "vps", "host", "domain", "program")
 TYPES = ("forever", "new", "trial", "apply")
@@ -62,7 +68,9 @@ MAX_LEN = {"n": 40, "o": 50, "d": 200, "x": 80}
 
 PROMPT_TEMPLATE = """你是一个「免费福利清单」网站的每日数据维护员。今天是 {{today}}（北京时间），需要核查最近 7 天（{{since}} 起）与清单条目相关的免费福利变化。
 
-data.json 记录了 AI 与云服务领域的免费福利：免费 API 额度、免费 AI 编程工具、免费云服务器、免费托管、免费域名、扶持计划。部分条目可能已经过时。请**实际使用 Google 搜索**核查，不要凭记忆回答。
+data.json 记录了 AI 与云服务领域的免费福利：免费 API 额度、免费 AI 编程工具、免费云服务器、免费托管、免费域名、扶持计划。部分条目可能已经过时。
+
+本次附带了通过 Tavily 搜索得到的【搜索资料】（近一周的网页摘要，含来源链接）。请**只依据搜索资料**核查，不要凭记忆回答；搜索资料没覆盖到或无法判断的内容不要改动（保持 s:"check"），更不要编造。
 
 【优先核查】
 1. s 为 "check" 的条目（待复核）；
@@ -76,7 +84,7 @@ data.json 记录了 AI 与云服务领域的免费福利：免费 API 额度、�
 - 事实不确定时不要改；数字、日期必须有依据。
 - 只记录实质变化：额度增减、免费层下线或新增、截止日期变更、计费规则调整、产品改名或迁移。措辞润色、无依据的传闻一律不改。
 - 如果最近 7 天没有可核实的实质变化：ops 和 changes 都返回空数组，并在 summary 里说明核查了哪些条目。
-- 回答会被程序直接解析并写入公开网站，禁止编造；每条操作都要给出 reason 和官方 source。
+- 回答会被程序直接解析并写入公开网站，禁止编造；每条操作都要给出 reason 和官方 source，source 必须来自【搜索资料】里的链接或对应条目的官网 u 链接；搜索资料无法支撑的操作不要输出。
 
 【字段规范（沿用现有格式）】
 - id：唯一标识，小写字母/数字/连字符，如 gemini-api
@@ -106,6 +114,9 @@ data.json 记录了 AI 与云服务领域的免费福利：免费 API 额度、�
 
 【当前 data.json】
 {{data}}
+
+【搜索资料】
+{{search}}
 """
 
 
@@ -417,6 +428,145 @@ def apply_patch(data, patch):
     return new, changed, report
 
 
+# ---------------------------------------------------------------- 搜索（Tavily）
+
+def _rotate(lst, k):
+    if not lst:
+        return []
+    k %= len(lst)
+    return lst[k:] + lst[:k]
+
+
+def build_search_plan(data):
+    """根据 data.json 生成当天的搜索计划（同一天结果稳定，逐日轮换以覆盖全部条目）。"""
+    items = data["items"]
+    day = TODAY.toordinal()
+    plan = [
+        {"label": "news", "q": "AI API free tier limits change new free credits developer news",
+         "opts": {"topic": "news", "time_range": "week", "max_results": 6}},
+        {"label": "news-cn", "q": "大模型 API 免费额度 免费层 调整 公告",
+         "opts": {"time_range": "week", "max_results": 6}},
+    ]
+    used = set()
+
+    def add(label, it, suffix):
+        if len(plan) >= MAX_SEARCH_QUERIES or it["id"] in used:
+            return
+        used.add(it["id"])
+        plan.append({"label": f"{label}:{it['id']}", "q": f"{it['n']} {suffix}".strip(),
+                     "opts": {"max_results": RESULTS_PER_QUERY}, "item": it["id"]})
+
+    ending = [it for it in items if it.get("s") == "ending" or (it.get("end") and it["end"] <= END_SOON_S)]
+    ending.sort(key=lambda x: (x.get("end") or "9999-99-99", x["id"]))
+    for it in _rotate(ending, day)[:2]:
+        add("ending", it, "活动 截止 2026" if it.get("cn") else "promo deadline 2026")
+
+    checks = sorted([it for it in items if it.get("s") == "check"], key=lambda x: (x.get("v", ""), x["id"]))
+    for it in _rotate(checks, day)[:4]:
+        add("check", it, "免费额度 2026" if it.get("cn") else "free tier limits 2026")
+
+    nt = sorted([it for it in items if it.get("t") in ("new", "trial") and it["id"] not in used],
+                key=lambda x: (x.get("v", ""), x["id"]))
+    for it in _rotate(nt, day)[:3]:
+        add("new", it, "免费额度 2026" if it.get("cn") else "free tier 2026")
+
+    rest = sorted([it for it in items if it["id"] not in used], key=lambda x: (x.get("v", ""), x["id"]))
+    for it in _rotate(rest, day)[: MAX_SEARCH_QUERIES - len(plan)]:
+        add("old", it, "免费额度 2026" if it.get("cn") else "free tier limits 2026")
+    return plan[:MAX_SEARCH_QUERIES]
+
+
+def call_tavily(query, opts=None):
+    key = (os.environ.get("TAVILY_API_KEY") or "").strip()
+    if not key:
+        raise RuntimeError(
+            "未配置 TAVILY_API_KEY：请在仓库 Settings → Secrets and variables → Actions 中添加 secret TAVILY_API_KEY"
+            "（到 https://app.tavily.com 免费注册即可获得，每月 1,000 credits）"
+        )
+    payload = {"query": query, "search_depth": "basic", "max_results": RESULTS_PER_QUERY,
+               "include_answer": False, "include_raw_content": False, "include_images": False}
+    if opts:
+        payload.update({k: v for k, v in opts.items() if k != "item"})
+    last_err = None
+    for attempt in range(1, 3):
+        req = urllib.request.Request(
+            TAVILY_URL,
+            data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+            method="POST",
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {key}",
+                "User-Agent": "freebie-site-updater/1.0",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=TAVILY_TIMEOUT) as resp:
+                obj = json.loads(resp.read().decode("utf-8"))
+                return obj.get("results") or []
+        except urllib.error.HTTPError as e:
+            raw = e.read().decode("utf-8", "replace")[:500]
+            last_err = f"HTTP {e.code}: {raw}"
+            if e.code == 401:
+                raise RuntimeError(f"Tavily 认证失败（401），请检查 TAVILY_API_KEY 是否正确：{raw[:200]}")
+            if e.code in (429, 432, 433):
+                raise RuntimeError(f"Tavily 额度或频率受限（HTTP {e.code}）：{raw[:300]}")
+            if e.code >= 500 and attempt < 2:
+                time.sleep(5)
+                continue
+            raise RuntimeError(f"调用 Tavily 失败：{last_err}")
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            last_err = f"网络错误: {e}"
+            if attempt < 2:
+                time.sleep(5)
+                continue
+            raise RuntimeError(f"调用 Tavily 失败：{last_err}")
+    raise RuntimeError(f"调用 Tavily 失败：{last_err}")
+
+
+def run_searches(plan):
+    """执行当日搜索计划。返回 (materials_text, sources, stats)；全部失败时抛错。"""
+    if not (os.environ.get("TAVILY_API_KEY") or "").strip():
+        raise RuntimeError(
+            "未配置 TAVILY_API_KEY：请在仓库 Settings → Secrets and variables → Actions 中添加 secret TAVILY_API_KEY"
+            "（到 https://app.tavily.com 免费注册即可获得，每月 1,000 credits）"
+        )
+    blocks, sources, errors = [], [], []
+    seen_urls = set()
+    ok = 0
+    for i, q in enumerate(plan, 1):
+        try:
+            results = call_tavily(q["q"], q.get("opts"))
+        except Exception as e:
+            errors.append(f"{q['label']}: {e}")
+            log(f"  [搜索失败] {q['q']} — {e}")
+            continue
+        ok += 1
+        note = f"（针对条目 {q['item']}）" if q.get("item") else ""
+        lines = [f"### 搜索 {i}：{q['q']}{note}"]
+        if not results:
+            lines.append("（无结果）")
+        for r in results[:RESULTS_PER_QUERY]:
+            url = str(r.get("url") or "").strip()
+            title = str(r.get("title") or "").strip()
+            content = re.sub(r"\s+", " ", str(r.get("content") or "")).strip()[:SNIPPET_LEN]
+            date = str(r.get("published_date") or "").strip()
+            if not url:
+                continue
+            lines.append(f"- {title or url}" + (f"（{date[:10]}）" if date else "") + f" | {url}")
+            if content:
+                lines.append(f"  {content}")
+            if url not in seen_urls:
+                seen_urls.add(url)
+                sources.append({"title": title or url, "uri": url})
+        blocks.append("\n".join(lines))
+        log(f"  [搜索 {i}/{len(plan)}] {q['q']} → {len(results)} 条")
+    if ok == 0:
+        raise RuntimeError("Tavily 搜索全部失败：" + "；".join(errors[:3]))
+    if errors:
+        log(f"有 {len(errors)} 条搜索失败，继续使用其余搜索结果")
+    return "\n\n".join(blocks), sources, {"queries": len(plan), "ok": ok, "failed": len(errors)}
+
+
 # ---------------------------------------------------------------- Gemini 调用
 
 def summarize_api_error(raw):
@@ -465,7 +615,6 @@ def call_gemini(prompt):
     url = f"{API_BASE}/{model}:generateContent"
     payload = {
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "tools": [{"google_search": {}}],
         "generationConfig": {"temperature": 0.2, "maxOutputTokens": 16384},
     }
 
@@ -489,43 +638,30 @@ def call_gemini(prompt):
                 msg = "；".join(x for x in [info["status"], *info["notes"]] if x)
                 log(f"Gemini 错误详情（{e.code}）：{msg or info['message']}")
             # 模型已下线时，Google 会在报错里给出替代模型名（use models/xxx），按提示自动换一次
-            if e.code == 404 and attempt == 1:
+            if e.code == 404:
                 m = re.search(r"use\s+(?:the\s+)?models/([A-Za-z0-9._-]+)", detail)
-                if m and m.group(1) != model:
+                if m and m.group(1) != model and attempt < 3:
                     new_model = m.group(1)
-                    # 3.x/4.x 在免费层没有 Google 搜索接地额度，自动换过去只会 429，直接说明原因
-                    if re.match(r"gemini-[34](?:[.\-]|$)", new_model):
-                        raise RuntimeError(
-                            f"调用 Gemini 失败：模型 {model} 当前项目不可用（Google 提示改用 {new_model}）。"
-                            "免费层只有 Gemini 2 / 2.5 系列有 Google 搜索接地额度（1,500 RPD），"
-                            "Gemini 3 及以上模型的免费层搜索接地配额为 0；新建项目可能没有 2.5 系列访问权限。"
-                            "可尝试在仓库 Variables 里把 GEMINI_MODEL 设为其他 2.x 模型（如 gemini-2.5-flash），"
-                            "或改用付费层、或改用外部搜索方案。"
-                            f" 原始响应：{detail[:500]}"
-                        )
                     log(f"模型 {model} 不可用，按 Google 提示改用 {new_model} 重试（建议把默认模型改为它）")
                     model = new_model
                     url = f"{API_BASE}/{model}:generateContent"
-                    payload["tools"] = [{"google_search": {}}]
                     continue
-            # 旧版 API 不认 google_search 这个工具名时，降级为 google_search_retrieval 再试
-            if e.code == 400 and payload["tools"] == [{"google_search": {}}] and "google_search" in detail:
-                payload["tools"] = [{"google_search_retrieval": {}}]
-                log("google_search 工具被拒，降级为 google_search_retrieval 重试")
-                continue
+                raise RuntimeError(
+                    f"调用 Gemini 失败：模型 {model} 在当前项目不可用（HTTP 404）。"
+                    "可在仓库 Settings → Variables 里把 GEMINI_MODEL 设为其他免费层可用模型。"
+                    f" 原始响应：{detail[:500]}"
+                )
+            if e.code == 402:
+                raise RuntimeError(
+                    "调用 Gemini 失败：项目预付费余额为 0（HTTP 402）。说明该项目已绑定结算账号、不在免费层级；"
+                    "请在 AI Studio 结算页购买点数，或在 Google Cloud 控制台对该项目停用结算回到免费层级。"
+                    f" 原始响应：{detail[:500]}"
+                )
             if e.code == 429:
                 qids = (info or {}).get("quota_ids") or []
-                notes = " ".join((info or {}).get("notes") or []).lower()
                 if any("perday" in q.lower() or "per_day" in q.lower() for q in qids):
                     raise RuntimeError(
-                        "调用 Gemini 失败：免费层今日配额已用尽（每日配额在太平洋时间午夜重置，即北京时间约 16:00）。"
-                        + (" 涉及配额：" + ", ".join(qids) if qids else "")
-                        + f" 原始响应：{detail[:500]}"
-                    )
-                if any(k in notes for k in ("grounding", "search")) and not any("minute" in q.lower() for q in qids):
-                    raise RuntimeError(
-                        "调用 Gemini 失败：Google 搜索 grounding 配额受限（免费层仅 Gemini 2 / 2.5 有搜索接地额度，Gemini 3 及以上为 0；"
-                        "请确认 GEMINI_MODEL 是 gemini-2.5-flash-lite 之类的 2.x 模型）。"
+                        "调用 Gemini 失败：今日配额已用尽（每日配额在太平洋时间午夜重置，即北京时间约 16:00）。"
                         + (" 涉及配额：" + ", ".join(qids) if qids else "")
                         + f" 原始响应：{detail[:500]}"
                     )
@@ -546,8 +682,8 @@ def call_gemini(prompt):
             break
     hint = ""
     if last_err and last_err.startswith("HTTP 429"):
-        hint = ("\n提示：常见原因是免费层搜索接地配额不可用（免费层仅 Gemini 2 / 2.5 有额度，3 及以上为 0），"
-                "请确认 GEMINI_MODEL 为 gemini-2.5-flash-lite 等 2.x 模型；或该模型今日调用配额已用尽（北京时间约 16:00 重置）。")
+        hint = ("\n提示：常见原因是该模型今日调用配额已用尽（太平洋时间午夜重置，即北京时间约 16:00），"
+                "或每分钟请求过快；可在仓库 Variables 用 GEMINI_MODEL 换一个免费层可用模型。")
     raise RuntimeError(f"调用 Gemini 失败：{last_err}{hint}")
 
 
@@ -560,19 +696,11 @@ def extract_result(resp):
     finish = cand.get("finishReason")
     parts = (cand.get("content") or {}).get("parts") or []
     text = "".join(p.get("text", "") for p in parts if isinstance(p, dict) and not p.get("thought"))
-    sources = []
-    seen = set()
-    for ch in ((cand.get("groundingMetadata") or {}).get("groundingChunks") or []):
-        w = (ch or {}).get("web") or {}
-        uri = w.get("uri")
-        if uri and uri not in seen:
-            seen.add(uri)
-            sources.append({"title": w.get("title") or "", "uri": uri})
     if finish == "MAX_TOKENS":
         raise RuntimeError("Gemini 输出被 MAX_TOKENS 截断，未得到完整 JSON")
     if not text.strip():
         raise RuntimeError(f"Gemini 返回空文本（finishReason={finish}）")
-    return text, sources, finish
+    return text, finish
 
 
 def parse_json_object(text):
@@ -687,15 +815,19 @@ def main():
         log(f"data.json 条目数异常（{len(data['items'])} < 20），中止")
         return 1
 
-    prompt = PROMPT_TEMPLATE
-    prompt = prompt.replace("{{today}}", TODAY_S).replace("{{since}}", SINCE_S).replace("{{end_soon}}", END_SOON_S)
-    prompt = prompt.replace("{{data}}", dump_data(data))
-
-    log(f"开始更新：{TODAY_S}，当前 {len(data['items'])} 条，prompt {len(prompt)} 字符")
+    log(f"开始更新：{TODAY_S}，当前 {len(data['items'])} 条")
     try:
+        plan = build_search_plan(data)
+        search_text, sources, st = run_searches(plan)
+        log(f"搜索完成：{st['ok']}/{st['queries']} 条查询成功，引用 {len(sources)} 个来源")
+
+        prompt = PROMPT_TEMPLATE
+        prompt = prompt.replace("{{today}}", TODAY_S).replace("{{since}}", SINCE_S).replace("{{end_soon}}", END_SOON_S)
+        prompt = prompt.replace("{{data}}", dump_data(data)).replace("{{search}}", search_text)
+        log(f"prompt {len(prompt)} 字符，开始调用 Gemini")
         resp, model = call_gemini(prompt)
-        text, sources, finish = extract_result(resp)
-        log(f"模型返回 {len(text)} 字符，finishReason={finish}，搜索引用 {len(sources)} 条")
+        text, finish = extract_result(resp)
+        log(f"模型 {model} 返回 {len(text)} 字符，finishReason={finish}")
         patch = parse_json_object(text)
         new_data, changed, report = apply_patch(data, patch)
     except Exception as e:
