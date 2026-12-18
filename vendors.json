@@ -293,7 +293,9 @@
       ],
       "domains": [
         "lingyiwanwu.com"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "api",
@@ -381,7 +383,9 @@
       ],
       "domains": [
         "together.ai"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "api",
@@ -503,7 +507,9 @@
       ],
       "domains": [
         "deepinfra.com"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "api",
@@ -540,7 +546,9 @@
       ],
       "domains": [
         "scaleway.com"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "api",
@@ -613,7 +621,9 @@
       ],
       "domains": [
         "deepgram.com"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "api",
@@ -638,7 +648,9 @@
       ],
       "domains": [
         "stability.ai"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "api",
@@ -754,7 +766,9 @@
       "domains": [
         "trae.ai",
         "trae.cn"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "tool",
@@ -831,7 +845,9 @@
         "marscode.cn",
         "marscode.com",
         "trae.cn"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "tool",
@@ -845,7 +861,9 @@
       "domains": [
         "cline.bot",
         "github.com"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "tool",
@@ -894,7 +912,9 @@
       ],
       "domains": [
         "aider.chat"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "tool",
@@ -1179,7 +1199,9 @@
       ],
       "domains": [
         "huaweicloud.com"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "vps",
@@ -1192,7 +1214,9 @@
       ],
       "domains": [
         "jdcloud.com"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "vps",
@@ -1313,7 +1337,9 @@
       ],
       "domains": [
         "digitalocean.com"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "vps",
@@ -1328,7 +1354,9 @@
       "domains": [
         "linode.com",
         "akamai.com"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "vps",
@@ -1341,7 +1369,9 @@
       ],
       "domains": [
         "vultr.com"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "host",
@@ -1456,7 +1486,9 @@
       ],
       "domains": [
         "firebase.google.com"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "host",
@@ -1481,7 +1513,9 @@
       ],
       "domains": [
         "deno.com"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "host",
@@ -1705,7 +1739,9 @@
       ],
       "domains": [
         "aws.amazon.com"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "program",
@@ -1718,7 +1754,9 @@
       ],
       "domains": [
         "cloud.google.com"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "program",
@@ -1744,7 +1782,9 @@
       ],
       "domains": [
         "nvidia.com"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "program",
@@ -1758,7 +1798,9 @@
       ],
       "domains": [
         "cloudflare.com"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "program",
@@ -1771,7 +1813,9 @@
       ],
       "domains": [
         "azure.microsoft.com"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "program",

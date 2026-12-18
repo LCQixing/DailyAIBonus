@@ -41,6 +41,10 @@
 {"id":"iflytek-spark","c":"api","n":"讯飞星火与星辰 MaaS","o":"注册及特定模型限时免费/领取额度","d":"部分轻量或特定开源模型（如 Spark Lite 及 MaaS 平台部分限免模型）支持免费领取或限时免费调用。","t":"trial","card":false,"cn":true,"v":"2026-12-18","u":"https://xinghuo.xfyun.cn","s":"ok"},
 {"id":"stepfun","c":"api","n":"阶跃星辰 StepFun","o":"新用户注册送 ¥10 额度 / 限免活动","d":"新用户注册赠送 ¥10 API 额度，部分特殊语音或体验模型支持限时免费调用。","t":"new","card":false,"cn":true,"v":"2026-12-18","u":"https://platform.stepfun.com","s":"ok"},
 {"id":"modelbest-minicpm","c":"api","n":"面壁智能 ModelBest 开放平台","o":"新用户送 100 积分，MiniCPM-V 等多款模型限时免费","d":"部分视觉与文档模型（如 MiniCPM-V-4.7）限时免费调用不扣积分，具体以平台说明为准。","t":"trial","card":false,"cn":true,"v":"2026-12-18","u":"https://modelbest.cn","s":"ok"},
+{"id":"deepinfra-free-credits","c":"api","n":"DeepInfra Free Credits","o":"新用户注册提供免费试用推理额度","d":"开通即享一次性免费试用额度，支持各类开源大模型、图像及语音 API 调用。具体额度依注册时间有所调整。","t":"new","card":false,"cn":false,"v":"2026-12-18","u":"https://deepinfra.com/deepstart","s":"ok"},
+{"id":"deepgram-free-credits","c":"api","n":"Deepgram API Free Tier","o":"新用户注册送 $200 免费额度","d":"新账号在 Pay As You Go 计划下可获 $200 免费额度，无需绑定信用卡，支持语音转文字、文字转语音及 Voice Agent API。","t":"new","card":false,"cn":false,"v":"2026-12-18","u":"https://deepgram.com/pricing","s":"ok"},
+{"id":"scaleway-generative-apis","c":"api","n":"Scaleway Generative APIs","o":"每个新客户送 100 万免费 Token 及 60 分钟音频转写","d":"适用于托管的开源大模型与 Whisper 音频转写，超出后按量计费。需绑定信用卡。","t":"new","card":true,"cn":false,"v":"2026-12-18","u":"https://scaleway.com/en/docs/managed-inference/faq","s":"ok"},
+{"id":"stability-ai-api","c":"api","n":"Stability AI Platform","o":"新用户注册送 25 免费积分","d":"新开发者平台账户注册即赠 25 免费积分（价值约 $0.25），可用于 Stable Image 与 Stable Audio 等 API 调用。","t":"new","card":false,"cn":false,"v":"2026-12-18","u":"https://platform.stability.ai","s":"ok"},
 
 {"id":"antigravity","c":"tool","n":"Google Antigravity","o":"个人免费：无限 Tab + 每周智能体额度","d":"含桌面应用、CLI、IDE 插件，免费模型为 Gemini 4 Hydrogen。2026-06-18 起取代了 Gemini CLI / Code Assist 的个人免费层。","t":"forever","card":false,"cn":false,"v":"2026-12-07","u":"https://antigravity.google","s":"ok"},
 {"id":"kiro","c":"tool","n":"Kiro（AWS 出品）","o":"每月 50 credits","d":"规格驱动的智能体 IDE，Pro 为 $20/月 1000 credits。","t":"forever","card":false,"cn":false,"v":"2026-11","u":"https://kiro.dev/pricing/","s":"ok"},
@@ -62,6 +66,9 @@
 {"id":"v0-free","c":"tool","n":"v0 免费版","o":"每月 $5 额度，每天最多 7 条消息","d":"额度由所选模型与生成体量决定，用完即暂停；部署版本带有水印。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://v0.app/","s":"ok"},
 {"id":"wenxin-comate-free","c":"tool","n":"文心快码个人免费版","o":"轻量模型不限量使用，集成代码补全与智能体支持","d":"智能体请求按 Token 消耗，用尽后自动切回 Auto-Free 轻量限速模式继续使用。","t":"forever","card":false,"cn":true,"v":"2026-12-18","u":"https://comate.baidu.com/","s":"ok"},
 {"id":"tencent-codebuddy-free","c":"tool","n":"腾讯 CodeBuddy 个人体验版","o":"每月 500 积分，用于代码补全与 Agent 任务","d":"基础积分按月重置，限时活动期间可能包含额外的代码补全或模型不限量权益。","t":"forever","card":false,"cn":true,"v":"2026-12-18","u":"https://codebuddy.ai/","s":"ok"},
+{"id":"aider","c":"tool","n":"Aider AI 终端编程助手","o":"完全免费的开源终端 AI 编程助手，自带 API Key","d":"采用 Apache-2.0 开源协议，工具本身免费，用户需自备各大模型（Claude、DeepSeek、OpenAI等）的 API Key。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://aider.chat","s":"ok"},
+{"id":"cline","c":"tool","n":"Cline (Claude Dev)","o":"VS Code 上的开源自主 AI 编码智能体，编辑器完全免费","d":"采用 Apache 2.0 协议开源，工具本身无任何功能门槛或使用限制，用户需连接自己的 API 账号或本地模型。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://cline.bot/pricing","s":"ok"},
+{"id":"trae-free","c":"tool","n":"Trae 免费版","o":"每月 5,000 次代码补全及免费日常用量","d":"提供有限的每月基础用量、标准队列优先级及 2 个并发云端任务，支持自动模型模式。","t":"forever","card":false,"cn":true,"v":"2026-12-18","u":"https://www.trae.ai/blog/trae_membership_0213","s":"ok"},
 
 {"id":"oracle","c":"vps","n":"Oracle Cloud Always Free","o":"Arm 2 核 12GB + 2 台 AMD 微型机，永久免费","d":"总计 200GB 块存储。2026 年 A1 额度从 4 核 24GB 减半，超额实例会被停用；首尔春川区不能建 A1；闲置实例可能被回收。注册需信用卡验证。","t":"forever","card":true,"cn":false,"v":"2026-11-25","u":"https://www.oracle.com/cloud/free/","s":"ok"},
 {"id":"gcp","c":"vps","n":"Google Cloud 免费层","o":"1 台 e2-micro 永久免费（仅部分美国区）","d":"1GB 内存、30GB 磁盘，与会过期的试用赠金分开计算。","t":"forever","card":true,"cn":false,"v":"2026-12-05","u":"https://cloud.google.com/free","s":"ok"},
@@ -76,6 +83,11 @@
 {"id":"railway-free-plan","c":"vps","n":"Railway 免费计划","o":"每月 $5 额度免费使用","d":"超出免费额度需按量付费。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://railway.com/pricing","s":"check"},
 {"id":"ctyun-free-trial","c":"vps","n":"天翼云 弹性云主机免费试用","o":"多款云产品免费试用，通常含 1核2G 等配置","d":"需完成实名认证，每个账号限领 1 次，试用期通常为 1 个月。","t":"trial","card":false,"cn":true,"v":"2026-12-18","u":"https://www.ctyun.cn/products/ecs","s":"ok"},
 {"id":"cmcc-ecs-free","c":"vps","n":"移动云 通用入门型云主机","o":"2核4G配置，1个月免费体验","d":"需通过官方活动页面申请，每日限量，试用结束后可转为新客特惠。","t":"trial","card":false,"cn":true,"v":"2026-12-18","u":"https://ecloud.10086.cn/","s":"check"},
+{"id":"akamai-linode-free-credit","c":"vps","n":"Akamai Cloud (Linode) 新用户试用金","o":"新用户注册送 $100 免费云资源试用金（60天有效）","d":"需要验证有效的支付方式，不包含 GPU 实例，试用期内超出部分或到期后将产生费用。","t":"new","card":true,"cn":false,"v":"2026-12-18","u":"https://www.linode.com/lp/free-credit","s":"ok"},
+{"id":"digitalocean-free-trial","c":"vps","n":"DigitalOcean 新用户免费额度","o":"新用户注册送 $100 至 $200 免费云资源额度（60天有效）","d":"需要提供有效的支付方式以验证身份，免费额度在 60 天内有效，过期未用完自动清零。","t":"new","card":true,"cn":false,"v":"2026-12-18","u":"https://try.digitalocean.com/performance","s":"ok"},
+{"id":"vultr-deposit-match","c":"vps","n":"Vultr 新用户充值翻倍活动","o":"新用户首次充值享受 1:1 匹配奖励，最高送 $100 赠金","d":"需要新用户账号并完成首次充值激活，奖励赠金适用于指定云产品且有使用期限。","t":"trial","card":true,"cn":false,"v":"2026-12-18","u":"https://www.vultr.com/match?promo=vultrmatch","s":"ok"},
+{"id":"jdcloud-free-trial","c":"vps","n":"京东云轻量云主机/云主机试用","o":"新用户可免费试用轻量云主机或云主机，时长最高 30 天","d":"需完成实名认证且为产品新用户，每日限量领取，免费资源具体配置及时长以活动页面为准。","t":"new","card":false,"cn":true,"v":"2026-12-18","u":"https://developer.jdcloud.com/topics/4432","s":"ok"},
+{"id":"huaweicloud-free-trial","c":"vps","n":"华为云弹性云服务器/Flexus L 实例试用","o":"新用户可 0 元试用云耀云服务器 Flexus L 实例或弹性云服务器 ECS","d":"需完成注册及实名认证，每日 9:30 开始限量领取，每类产品同一用户限领一次。","t":"new","card":false,"cn":true,"v":"2026-12-18","u":"https://www.huaweicloud.com/special/pro-ecs-xsms.html","s":"ok"},
 
 {"id":"cf-pages","c":"host","n":"Cloudflare Pages / Workers","o":"静态带宽不限量，Workers 每天 10 万次请求","d":"Pages 每月 500 次构建；Workers 每次请求 10ms CPU；KV 每天 10 万次读取；允许商用。","t":"forever","card":false,"cn":false,"v":"2026-09","u":"https://pages.cloudflare.com","s":"ok"},
 {"id":"vercel","c":"host","n":"Vercel Hobby","o":"每月 100GB 带宽","d":"仅限个人非商业用途（广告、联盟链接、收款都算商用）。Next.js 体验最佳。","t":"forever","card":false,"cn":false,"v":"2026","u":"https://vercel.com/pricing","s":"ok"},
@@ -86,6 +98,8 @@
 {"id":"aws-amplify","c":"host","n":"AWS Amplify Hosting","o":"全栈前端托管试用与赠金","d":"新客户主要依托 AWS 免费层或赠金，旧的 12 个月独立免费额度对新用户有调整。","t":"trial","card":true,"cn":false,"v":"2026-12-18","u":"https://aws.amazon.com/amplify/pricing/","s":"check"},
 {"id":"codeberg-pages","c":"host","n":"Codeberg Pages","o":"开源项目免费静态网站托管，含 100GB 月带宽","d":"仅限开源和自由软件项目，不作为通用商业托管使用。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://codeberg.org","s":"ok"},
 {"id":"tencent-cloudbase","c":"host","n":"腾讯云开发 CloudBase 免费体验环境","o":"每月赠送 3000 点资源点，支持静态托管与云函数","d":"新用户可开通免费体验环境，支持小程序、H5 及后端服务开发。","t":"trial","card":false,"cn":true,"v":"2026-12-18","u":"https://cloudbase.cloud.tencent.com/","s":"ok"},
+{"id":"deno-deploy-free","c":"host","n":"Deno Deploy 免费层","o":"每月 100 万次请求、20 GiB 出口带宽及 10 小时活动 CPU","d":"免费计划提供每月 1M 请求、20 GiB 带宽、10 小时活动 CPU 及 1 GiB KV 存储，适合个人项目。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://deno.com/deploy/pricing","s":"ok"},
+{"id":"firebase-hosting-spark","c":"host","n":"Firebase Hosting Spark 免费计划","o":"10 GB 存储空间与每天 360 MB 数据传输","d":"Spark 免费计划提供 10 GB 存储及每日免费流量传输，适合小型静态网站托管，超出限制后网站可能会被临时停用直到下个月重置。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://firebase.google.com/docs/hosting/usage-quotas-pricing?hl=de","s":"ok"},
 
 {"id":"euorg","c":"domain","n":"EU.org","o":"免费二级域名，永不过期","d":"人工审核，可能要等很久。可设置自己的 NS，适合长期个人项目。","t":"apply","card":false,"cn":false,"v":"2026-05","u":"https://nic.eu.org","s":"ok"},
 {"id":"isadev","c":"domain","n":"is-a.dev","o":"免费 yourname.is-a.dev","d":"在 GitHub 提交 PR 申请，合并后几分钟内生效，适合开发者个人主页。","t":"apply","card":false,"cn":false,"v":"2026-05","u":"https://github.com/is-a-dev/register","s":"ok"},
@@ -102,7 +116,12 @@
 {"id":"microsoft-for-startups-founders-hub","c":"program","n":"Microsoft for Startups Founders Hub","o":"最高 150,000 美元 Azure 额度与 AI 模型支持","d":"按成长阶段分级发放，注册起步 200 美元，完成企业验证后增加，且无需投资者推荐。","t":"apply","card":false,"cn":false,"v":"2026-12-18","u":"https://www.microsoft.com/en-us/startups","s":"ok"},
 {"id":"huawei-startup-plan","c":"program","n":"华为云初创计划","o":"最低 5000 元至最高 100 万人民币云资源代金券","d":"要求企业成立时间不超过 5 年，未上市且未被上市公司控股，通过审核后获得。","t":"apply","card":false,"cn":true,"v":"2026-12-18","u":"https://startup.huaweicloud.com","s":"ok"},
 {"id":"aliyun-startup-plan","c":"program","n":"阿里云创业者计划","o":"3500 元起步至最高 100 万元上云抵扣金","d":"面向成立 3 年内、无阿里云付费记录的初创企业，支持零成本上云与技术专家支持。","t":"apply","card":false,"cn":true,"v":"2026-12-18","u":"https://startup.aliyun.com/","s":"check"},
-{"id":"jetbrains-student","c":"program","n":"JetBrains 学生开发包","o":"免费获取全部 JetBrains IDEs（All Products Pack）","d":"面向通过学校邮箱、学生证等验证的学生，许可证 1 年有效，在读期间可无限续期。","t":"forever","card":false,"cn":true,"v":"2026-12-18","u":"https://www.jetbrains.com/student/","s":"ok"}
+{"id":"jetbrains-student","c":"program","n":"JetBrains 学生开发包","o":"免费获取全部 JetBrains IDEs（All Products Pack）","d":"面向通过学校邮箱、学生证等验证的学生，许可证 1 年有效，在读期间可无限续期。","t":"forever","card":false,"cn":true,"v":"2026-12-18","u":"https://www.jetbrains.com/student/","s":"ok"},
+{"id":"aws-activate-founders","c":"program","n":"AWS Activate Founders 创业扶持计划","o":"自筹资金初创企业可申请 $1,000 至 $5,000 赠金","d":"面向无机构投资的自筹资金初创公司，注册后最高可申请 $1,000 至 $5,000 AWS 积分奖励，需满足相关审核条件。","t":"apply","card":true,"cn":false,"v":"2026-12-18","u":"https://aws.amazon.com/startups/credits?nc1=h_ls","s":"ok"},
+{"id":"azure-for-students","c":"program","n":"Microsoft Azure 学生云服务","o":"12 个月内 $100 免费额度及 20+ 项免费云服务","d":"面向全日制大学生的学生云服务计划，提供 $100 额度及多项免费云产品，无需信用卡，符合条件者每年可续签。","t":"apply","card":false,"cn":false,"v":"2026-12-18","u":"https://azure.microsoft.com/en-gb/free/students","s":"ok"},
+{"id":"cloudflare-startup-program","c":"program","n":"Cloudflare Startup Program","o":"为初创企业提供最高 $350,000 的云资源额度","d":"需通过审核申请。提供三档支持（$10k、$100k、$350k），有效期一年，AI 相关模型资源有特定限制。","t":"apply","card":false,"cn":false,"v":"2026-12-18","u":"https://www.cloudflare.com/startups.md","s":"ok"},
+{"id":"google-for-startups-cloud","c":"program","n":"Google for Startups Cloud","o":"为初创及AI公司提供最高 $350,000 的谷歌云额度","d":"需在线申请并绑定 GCP 账单账号。无股权要求，针对不同融资阶段分为 $2k、$200k 及 AI 专案最高 $350k。","t":"apply","card":true,"cn":false,"v":"2026-12-18","u":"https://cloud.google.com/startup","s":"ok"},
+{"id":"nvidia-inception","c":"program","n":"NVIDIA Inception 初创加速计划","o":"为 AI 初创企业提供技术支持、硬件优惠与免费云资源额度","d":"需企业注册且处于积极开发阶段。不收取任何费用或股权，提供培训、技术支持以及合作伙伴的优惠折扣。","t":"apply","card":false,"cn":false,"v":"2026-12-18","u":"https://www.nvidia.com/en-us/startups/faq","s":"ok"}
 ],
 "changes":[
 {"d":"2026-12-31","x":"腾讯云 TokenHub 新用户试用包活动截止（官方称可能延期）","k":"ending"},
