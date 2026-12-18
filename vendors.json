@@ -263,7 +263,9 @@
       "queries": [
         "讯飞星火 Spark API 免费额度 2026",
         "讯飞开放平台 大模型 免费 Token 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "api",
@@ -288,7 +290,9 @@
       ],
       "queries": [
         "零一万物 API 免费额度 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "api",
@@ -311,7 +315,9 @@
       ],
       "queries": [
         "阶跃星辰 StepFun API 免费额度 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "api",
@@ -334,7 +340,9 @@
       ],
       "queries": [
         "面壁智能 MiniCPM API 免费额度 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "api",
@@ -357,7 +365,9 @@
       ],
       "queries": [
         "Cohere API free trial limits 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "api",
@@ -367,7 +377,9 @@
       ],
       "queries": [
         "Together AI free models API credits 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "api",
@@ -389,7 +401,9 @@
       ],
       "queries": [
         "Replicate free credits 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "api",
@@ -411,7 +425,9 @@
       ],
       "queries": [
         "GitHub Models free rate limits 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "api",
@@ -421,7 +437,9 @@
       ],
       "queries": [
         "SambaNova Cloud API free tier 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "api",
@@ -431,7 +449,9 @@
       ],
       "queries": [
         "AI21 Labs API free tier 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "api",
@@ -441,7 +461,9 @@
       ],
       "queries": [
         "Perplexity API free credits 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "api",
@@ -452,7 +474,9 @@
       ],
       "queries": [
         "Anthropic Claude API free credits 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "api",
@@ -474,7 +498,9 @@
       ],
       "queries": [
         "DeepInfra free credits 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "api",
@@ -508,7 +534,9 @@
       ],
       "queries": [
         "Scaleway Generative APIs free tier 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "api",
@@ -518,7 +546,9 @@
       ],
       "queries": [
         "OVHcloud AI Endpoints free tier 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "api",
@@ -528,7 +558,9 @@
       ],
       "queries": [
         "Pollinations AI free API 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "api",
@@ -538,7 +570,9 @@
       ],
       "queries": [
         "Voyage AI embeddings free tier 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "api",
@@ -560,7 +594,9 @@
       ],
       "queries": [
         "ElevenLabs API free tier limits 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "api",
@@ -570,7 +606,9 @@
       ],
       "queries": [
         "Deepgram free credits 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "api",
@@ -592,7 +630,9 @@
       ],
       "queries": [
         "Stability AI API free credits 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "api",
@@ -614,7 +654,9 @@
       ],
       "queries": [
         "Muse AI API free credits 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "tool",
@@ -690,7 +732,9 @@
       ],
       "queries": [
         "GitHub Copilot Free plan limits 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "tool",
@@ -700,7 +744,9 @@
       ],
       "queries": [
         "Trae AI IDE free plan 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "tool",
@@ -711,7 +757,9 @@
       ],
       "queries": [
         "通义灵码 免费个人版 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "tool",
@@ -722,7 +770,9 @@
       ],
       "queries": [
         "文心快码 Comate 免费版 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "tool",
@@ -732,7 +782,9 @@
       ],
       "queries": [
         "CodeGeeX 免费版 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "tool",
@@ -754,7 +806,9 @@
       ],
       "queries": [
         "腾讯 CodeBuddy 免费额度 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "tool",
@@ -764,7 +818,9 @@
       ],
       "queries": [
         "豆包 MarsCode 免费 AI IDE 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "tool",
@@ -774,7 +830,9 @@
       ],
       "queries": [
         "Cline AI coding extension free 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "tool",
@@ -796,7 +854,9 @@
       ],
       "queries": [
         "Continue.dev free AI code assistant 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "tool",
@@ -806,7 +866,9 @@
       ],
       "queries": [
         "Kilo Code free credits 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "tool",
@@ -816,7 +878,9 @@
       ],
       "queries": [
         "Aider AI pair programming free 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "tool",
@@ -838,7 +902,9 @@
       ],
       "queries": [
         "Goose Block AI agent free 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "tool",
@@ -884,7 +950,9 @@
       ],
       "queries": [
         "Lovable free plan credits 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "tool",
@@ -894,7 +962,9 @@
       ],
       "queries": [
         "Bolt.new free tokens per day 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "tool",
@@ -904,7 +974,9 @@
       ],
       "queries": [
         "v0 Vercel free credits 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "tool",
@@ -914,7 +986,9 @@
       ],
       "queries": [
         "Replit free plan agent credits 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "tool",
@@ -924,7 +998,9 @@
       ],
       "queries": [
         "Firebase Studio free plan 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "tool",
@@ -946,7 +1022,9 @@
       ],
       "queries": [
         "OpenCode AI coding agent free 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "tool",
@@ -968,7 +1046,9 @@
       ],
       "queries": [
         "JetBrains AI Assistant free tier 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "tool",
@@ -978,7 +1058,9 @@
       ],
       "queries": [
         "Muse AI coding agent free plan 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "vps",
@@ -1080,7 +1162,9 @@
       "queries": [
         "华为云 免费试用 云服务器 2026",
         "华为云 Flexus 免费试用 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "vps",
@@ -1090,7 +1174,9 @@
       ],
       "queries": [
         "京东云 免费试用 云服务器 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "vps",
@@ -1208,7 +1294,9 @@
       ],
       "queries": [
         "DigitalOcean free trial credits 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "vps",
@@ -1219,7 +1307,9 @@
       ],
       "queries": [
         "Akamai Cloud Linode free credits 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "vps",
@@ -1229,7 +1319,9 @@
       ],
       "queries": [
         "Vultr free trial credit 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "host",
@@ -1317,7 +1409,9 @@
       ],
       "queries": [
         "GitLab Pages free static hosting 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "host",
@@ -1339,7 +1433,9 @@
       ],
       "queries": [
         "Firebase Hosting free plan 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "host",
@@ -1349,7 +1445,9 @@
       ],
       "queries": [
         "Surge.sh free static hosting 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "host",
@@ -1359,7 +1457,9 @@
       ],
       "queries": [
         "Deno Deploy free tier 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "host",
@@ -1369,7 +1469,9 @@
       ],
       "queries": [
         "Zeabur free plan 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "host",
@@ -1379,7 +1481,9 @@
       ],
       "queries": [
         "Neocities free plan 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "host",
@@ -1413,7 +1517,9 @@
       ],
       "queries": [
         "Read the Docs free docs hosting 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "host",
@@ -1499,7 +1605,9 @@
       ],
       "queries": [
         "DNSHE free subdomain 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "domain",
@@ -1521,7 +1629,9 @@
       ],
       "queries": [
         "DuckDNS free subdomain 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "domain",
@@ -1570,7 +1680,9 @@
       ],
       "queries": [
         "AWS Activate startups credits 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "program",
@@ -1580,7 +1692,9 @@
       ],
       "queries": [
         "Google for Startups Cloud Program credits 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "program",
@@ -1603,7 +1717,9 @@
       ],
       "queries": [
         "NVIDIA Inception program benefits 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "program",
@@ -1614,7 +1730,9 @@
       ],
       "queries": [
         "Cloudflare startup program credits 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "program",
@@ -1624,7 +1742,9 @@
       ],
       "queries": [
         "Azure for Students free credits 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "none"
     },
     {
       "c": "program",
@@ -1635,7 +1755,9 @@
       ],
       "queries": [
         "JetBrains student free license 2026"
-      ]
+      ],
+      "checked": "2026-12-18",
+      "outcome": "added"
     },
     {
       "c": "program",
