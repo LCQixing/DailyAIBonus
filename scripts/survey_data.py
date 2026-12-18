@@ -46,6 +46,14 @@ CC_TLDS = {"cn", "hk", "tw", "mo", "jp", "kr", "sg", "in", "au", "nz", "uk", "ie
            "za", "ng", "ke", "br", "mx", "ar", "cl", "pe", "ca", "us", "my", "ph", "id", "th", "vn", "pk", "bd",
            "lk", "gr", "ro", "hu", "bg", "hr", "sk", "si", "lt", "lv", "ee", "is", "lu", "mt", "cy"}
 
+# 第三方汇总/比价/优惠/博客站点：可以出现在 source 证据里，但绝不能作为条目的 u（官网链接）
+THIRD_PARTY_HOSTS = {
+    "yangmao.ai", "grabaicredits.com", "free-llm.com", "freetier.co", "freecredits.ai", "devshot.co",
+    "watasu.io", "faun.dev", "owrbit.com", "cnblogs.com", "csdn.net", "juejin.cn", "zhihu.com",
+    "medium.com", "dev.to", "reddit.com", "youtube.com", "bilibili.com", "producthunt.com", "g2.com",
+    "trustpilot.com", "sourceforge.net", "alternativeto.net", "toolify.ai", "aipricing.dev",
+}
+
 SURVEY_PROMPT = """你是一个「免费福利清单」网站的补全调查员。今天是 {{today}}（北京时间）。
 任务：根据【搜索资料】，为下面尚未收录的目标厂商查找是否有值得新增到 data.json 的「免费福利」，只输出确实有官方依据的候选条目。
 
@@ -69,7 +77,8 @@ SURVEY_PROMPT = """你是一个「免费福利清单」网站的补全调查员�
 - 资料没有写明具体免费内容、只有“免费注册/免费开始”之类广告语、或信息明显过时的，不要新增，宁缺毋滥。
 - 同一厂商同一产品已在【已收录条目】里出现时，不要新增（add 只用于全新条目），在 note 里说明已存在即可。
 - 每个新增条目必须给出 reason（中文依据，≤120 字）和 source（必须原样复制【搜索资料】里出现过的 URL）。
-- item 的 u 必须是该产品的官网 / 定价页 / 文档页，且其域名必须与【搜索资料】里出现过的网站域名一致，不允许编造链接。
+- item 的 u 必须是该厂商官网 / 官方定价页 / 官方文档页的链接，其域名必须来自【搜索资料】里出现过的网站，不允许编造链接。
+- u 严禁使用第三方汇总/比价/优惠/博客站点（如 yangmao.ai、grabaicredits.com、free-llm.com、freetier.co、freecredits.ai、devshot.co、watasu.io、faun.dev、owrbit.com、cnblogs.com、CSDN、知乎等）；如果【搜索资料】里没有出现厂商官方（含官方文档/定价子域）的链接，宁可不新增该条目，在 note 里说明“仅找到第三方信息，缺少官方链接”。
 - s：官方页面明确写了免费则 "ok"；只有第三方信息或细节待确认则 "check"；限时活动即将截止用 "ending" 并写 end（YYYY-MM-DD）。
 - card：需绑信用卡 true，不需要 false，不确定 null。cn：国内可直连 true（国产品牌/有国内站），否则 false。
 
@@ -161,7 +170,17 @@ def search_target(target):
 
 # ---------------------------------------------------------------- 模型输出校验与写入
 
-def accept_add(add, data, allowed_roots, allowed_urls):
+def _text_mentions_host(text, url):
+    """搜索资料正文里是否提到过该链接的域名（含子域简写，如 platform.claude.com / claude.com）。"""
+    h = _host(url)
+    if not h or not text:
+        return False
+    root = host_root(url)
+    t = text.lower()
+    return h in t or (root and root in t)
+
+
+def accept_add(add, data, allowed_roots, allowed_urls, batch_text=""):
     """校验一条模型给出的 add；通过返回 {"ok": True, "item": clean}，否则 {"error": ...}。"""
     if not isinstance(add, dict):
         return {"error": "add 不是 JSON 对象"}
@@ -192,7 +211,9 @@ def accept_add(add, data, allowed_roots, allowed_urls):
     errs, clean = ud.validate_item(it)
     if errs:
         return {"error": "字段校验失败：" + "；".join(errs[:3])}
-    if host_root(clean["u"]) not in allowed_roots:
+    if host_root(clean["u"]) in THIRD_PARTY_HOSTS:
+        return {"error": f"u 使用了第三方汇总/博客站点，需改为厂商官网链接: {clean['u'][:80]}"}
+    if host_root(clean["u"]) not in allowed_roots and not _text_mentions_host(batch_text, clean["u"]):
         return {"error": f"u 的域名不在本次搜索结果内: {clean['u'][:80]}"}
 
     norm_u = normalize_url(clean["u"])
@@ -349,6 +370,7 @@ def main():
             blocks.append(f"### [目标 {t['vendor']}]（分类参考：{t['c']}）\n{body}")
         allowed_roots = {host_root(u) for u in batch_urls if host_root(u)}
         allowed_urls = {u.strip() for u in batch_urls}
+        batch_text = "\n".join(blocks).lower()
         ud.log(f"[批 {bno}] 目标：{'、'.join(str(t['vendor']) for t in batch)}；"
                f"搜索 {ok} 条成功，{len(batch_urls)} 个结果")
         if errs:
@@ -403,7 +425,7 @@ def main():
                 if batch_added >= MAX_ADDS_PER_BATCH:
                     notes.append("超过单批上限，忽略")
                     break
-                res = accept_add(add, data, allowed_roots, allowed_urls)
+                res = accept_add(add, data, allowed_roots, allowed_urls, batch_text)
                 if res.get("ok"):
                     insert_item(data, res["item"])
                     item = res["item"]
@@ -425,7 +447,12 @@ def main():
                     detail += "；跳过：" + "；".join(notes[:2])
             else:
                 t["outcome"] = "none"
-                detail = note or ("；".join(notes[:2]) if notes else "无可新增条目")
+                parts = []
+                if note:
+                    parts.append(note)
+                if notes:
+                    parts.append("跳过：" + "；".join(notes[:2]))
+                detail = "；".join(parts) or "无可新增条目"
             report_rows.append((vendor, t["c"], t["outcome"], detail[:200]))
             ud.log(f"  {vendor} → {t['outcome']}：{detail[:140]}")
         batches_ok += 1
@@ -435,6 +462,7 @@ def main():
         vendors["updated"] = ud.TODAY_S
         save_vendors(vendors)
     if added_detail:
+        data["updated"] = ud.TODAY_S
         out_text = ud.dump_data(data)
         json.loads(out_text)
         ud.DATA_FILE.write_bytes(out_text.encode("utf-8"))

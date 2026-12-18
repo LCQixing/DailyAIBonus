@@ -727,7 +727,7 @@ def call_gemini(prompt):
     }
 
     last_err = None
-    for attempt in range(1, 4):
+    for attempt in range(1, 6):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         req = urllib.request.Request(url, data=body, method="POST", headers={
             "Content-Type": "application/json",
@@ -748,7 +748,7 @@ def call_gemini(prompt):
             # 模型已下线时，Google 会在报错里给出替代模型名（use models/xxx），按提示自动换一次
             if e.code == 404:
                 m = re.search(r"use\s+(?:the\s+)?models/([A-Za-z0-9._-]+)", detail)
-                if m and m.group(1) != model and attempt < 3:
+                if m and m.group(1) != model and attempt < 5:
                     new_model = m.group(1)
                     log(f"模型 {model} 不可用，按 Google 提示改用 {new_model} 重试（建议把默认模型改为它）")
                     model = new_model
@@ -773,19 +773,19 @@ def call_gemini(prompt):
                         + (" 涉及配额：" + ", ".join(qids) if qids else "")
                         + f" 原始响应：{detail[:500]}"
                     )
-            if e.code in (429, 500, 502, 503, 504) and attempt < 3:
-                wait = 20 * attempt
+            if e.code in (429, 500, 502, 503, 504) and attempt < 5:
+                wait = min(15 * attempt, 60)
                 rd = (info or {}).get("retry_delay")
                 if e.code == 429 and rd:
                     wait = int(min(max(rd, 5), 90))
-                log(f"Gemini 返回 {e.code}，{wait}s 后重试（第 {attempt} 次）")
+                log(f"Gemini 返回 {e.code}，{wait}s 后重试（第 {attempt} 次，最多尝试 5 次）")
                 time.sleep(wait)
                 continue
             break
         except (urllib.error.URLError, TimeoutError, OSError) as e:
             last_err = f"网络错误: {e}"
-            if attempt < 3:
-                time.sleep(15 * attempt)
+            if attempt < 5:
+                time.sleep(min(15 * attempt, 60))
                 continue
             break
     hint = ""
