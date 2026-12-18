@@ -1,0 +1,9 @@
+{
+  "name": "daily-ai-bonus",
+  "compatibility_date": "2026-12-18",
+  "assets": {
+    "directory": "./",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  }
+}
