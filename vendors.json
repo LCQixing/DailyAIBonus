@@ -291,8 +291,9 @@
       "queries": [
         "零一万物 API 免费额度 2026"
       ],
-      "checked": "2026-12-18",
-      "outcome": "none"
+      "domains": [
+        "lingyiwanwu.com"
+      ]
     },
     {
       "c": "api",
@@ -378,8 +379,9 @@
       "queries": [
         "Together AI free models API credits 2026"
       ],
-      "checked": "2026-12-18",
-      "outcome": "none"
+      "domains": [
+        "together.ai"
+      ]
     },
     {
       "c": "api",
@@ -499,8 +501,9 @@
       "queries": [
         "DeepInfra free credits 2026"
       ],
-      "checked": "2026-12-18",
-      "outcome": "none"
+      "domains": [
+        "deepinfra.com"
+      ]
     },
     {
       "c": "api",
@@ -535,8 +538,9 @@
       "queries": [
         "Scaleway Generative APIs free tier 2026"
       ],
-      "checked": "2026-12-18",
-      "outcome": "none"
+      "domains": [
+        "scaleway.com"
+      ]
     },
     {
       "c": "api",
@@ -607,8 +611,9 @@
       "queries": [
         "Deepgram free credits 2026"
       ],
-      "checked": "2026-12-18",
-      "outcome": "none"
+      "domains": [
+        "deepgram.com"
+      ]
     },
     {
       "c": "api",
@@ -631,8 +636,9 @@
       "queries": [
         "Stability AI API free credits 2026"
       ],
-      "checked": "2026-12-18",
-      "outcome": "none"
+      "domains": [
+        "stability.ai"
+      ]
     },
     {
       "c": "api",
@@ -745,8 +751,10 @@
       "queries": [
         "Trae AI IDE free plan 2026"
       ],
-      "checked": "2026-12-18",
-      "outcome": "none"
+      "domains": [
+        "trae.ai",
+        "trae.cn"
+      ]
     },
     {
       "c": "tool",
@@ -819,8 +827,11 @@
       "queries": [
         "豆包 MarsCode 免费 AI IDE 2026"
       ],
-      "checked": "2026-12-18",
-      "outcome": "none"
+      "domains": [
+        "marscode.cn",
+        "marscode.com",
+        "trae.cn"
+      ]
     },
     {
       "c": "tool",
@@ -831,8 +842,10 @@
       "queries": [
         "Cline AI coding extension free 2026"
       ],
-      "checked": "2026-12-18",
-      "outcome": "none"
+      "domains": [
+        "cline.bot",
+        "github.com"
+      ]
     },
     {
       "c": "tool",
@@ -879,8 +892,9 @@
       "queries": [
         "Aider AI pair programming free 2026"
       ],
-      "checked": "2026-12-18",
-      "outcome": "none"
+      "domains": [
+        "aider.chat"
+      ]
     },
     {
       "c": "tool",
@@ -1163,8 +1177,9 @@
         "华为云 免费试用 云服务器 2026",
         "华为云 Flexus 免费试用 2026"
       ],
-      "checked": "2026-12-18",
-      "outcome": "none"
+      "domains": [
+        "huaweicloud.com"
+      ]
     },
     {
       "c": "vps",
@@ -1175,8 +1190,9 @@
       "queries": [
         "京东云 免费试用 云服务器 2026"
       ],
-      "checked": "2026-12-18",
-      "outcome": "none"
+      "domains": [
+        "jdcloud.com"
+      ]
     },
     {
       "c": "vps",
@@ -1295,8 +1311,9 @@
       "queries": [
         "DigitalOcean free trial credits 2026"
       ],
-      "checked": "2026-12-18",
-      "outcome": "none"
+      "domains": [
+        "digitalocean.com"
+      ]
     },
     {
       "c": "vps",
@@ -1308,8 +1325,10 @@
       "queries": [
         "Akamai Cloud Linode free credits 2026"
       ],
-      "checked": "2026-12-18",
-      "outcome": "none"
+      "domains": [
+        "linode.com",
+        "akamai.com"
+      ]
     },
     {
       "c": "vps",
@@ -1320,8 +1339,9 @@
       "queries": [
         "Vultr free trial credit 2026"
       ],
-      "checked": "2026-12-18",
-      "outcome": "none"
+      "domains": [
+        "vultr.com"
+      ]
     },
     {
       "c": "host",
@@ -1434,8 +1454,9 @@
       "queries": [
         "Firebase Hosting free plan 2026"
       ],
-      "checked": "2026-12-18",
-      "outcome": "none"
+      "domains": [
+        "firebase.google.com"
+      ]
     },
     {
       "c": "host",
@@ -1458,8 +1479,9 @@
       "queries": [
         "Deno Deploy free tier 2026"
       ],
-      "checked": "2026-12-18",
-      "outcome": "none"
+      "domains": [
+        "deno.com"
+      ]
     },
     {
       "c": "host",
@@ -1681,8 +1703,9 @@
       "queries": [
         "AWS Activate startups credits 2026"
       ],
-      "checked": "2026-12-18",
-      "outcome": "none"
+      "domains": [
+        "aws.amazon.com"
+      ]
     },
     {
       "c": "program",
@@ -1693,8 +1716,9 @@
       "queries": [
         "Google for Startups Cloud Program credits 2026"
       ],
-      "checked": "2026-12-18",
-      "outcome": "none"
+      "domains": [
+        "cloud.google.com"
+      ]
     },
     {
       "c": "program",
@@ -1718,8 +1742,9 @@
       "queries": [
         "NVIDIA Inception program benefits 2026"
       ],
-      "checked": "2026-12-18",
-      "outcome": "none"
+      "domains": [
+        "nvidia.com"
+      ]
     },
     {
       "c": "program",
@@ -1731,8 +1756,9 @@
       "queries": [
         "Cloudflare startup program credits 2026"
       ],
-      "checked": "2026-12-18",
-      "outcome": "none"
+      "domains": [
+        "cloudflare.com"
+      ]
     },
     {
       "c": "program",
@@ -1743,8 +1769,9 @@
       "queries": [
         "Azure for Students free credits 2026"
       ],
-      "checked": "2026-12-18",
-      "outcome": "none"
+      "domains": [
+        "azure.microsoft.com"
+      ]
     },
     {
       "c": "program",

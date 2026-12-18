@@ -78,8 +78,9 @@ SURVEY_PROMPT = """你是一个「免费福利清单」网站的补全调查员�
 - 同一厂商同一产品已在【已收录条目】里出现时，不要新增（add 只用于全新条目），在 note 里说明已存在即可。
 - 每个新增条目必须给出 reason（中文依据，≤120 字）和 source（必须原样复制【搜索资料】里出现过的 URL）。
 - item 的 u 必须是该厂商官网 / 官方定价页 / 官方文档页的链接，其域名必须来自【搜索资料】里出现过的网站，不允许编造链接。
+- 目标厂商后标注了「官网域名」的，u 必须使用该官方域名（或其子域，如 docs.xxx.com）下的链接；严禁使用其他站点。
 - u 严禁使用第三方汇总/比价/优惠/博客站点（如 yangmao.ai、grabaicredits.com、free-llm.com、freetier.co、freecredits.ai、devshot.co、watasu.io、faun.dev、owrbit.com、cnblogs.com、CSDN、知乎等）；如果【搜索资料】里没有出现厂商官方（含官方文档/定价子域）的链接，宁可不新增该条目，在 note 里说明“仅找到第三方信息，缺少官方链接”。
-- s：官方页面明确写了免费则 "ok"；只有第三方信息或细节待确认则 "check"；限时活动即将截止用 "ending" 并写 end（YYYY-MM-DD）。
+- s：只有 u 与 source 都是厂商官方页面时才可标 "ok"；只要有一方是第三方信息、或细节待确认就标 "check"；限时活动即将截止用 "ending" 并写 end（YYYY-MM-DD）。
 - card：需绑信用卡 true，不需要 false，不确定 null。cn：国内可直连 true（国产品牌/有国内站），否则 false。
 
 【字段规范】item 必须包含：c,n,o,d,t,card,cn,v,u,s（可选 end）
@@ -120,6 +121,18 @@ def host_root(url):
     return h
 
 
+def _in_domains(url, domains):
+    """链接的主机名是否属于给定官方域名列表（含其子域）。"""
+    h = _host(url)
+    if not h:
+        return False
+    for d in domains or []:
+        d = str(d).strip().lower().lstrip(".")
+        if d and (h == d or h.endswith("." + d)):
+            return True
+    return False
+
+
 def normalize_url(url):
     """去重用的规范化 URL：忽略协议、www.、查询串、锚点和末尾斜杠。"""
     try:
@@ -140,17 +153,24 @@ def normalize_name(name):
 # ---------------------------------------------------------------- 搜索
 
 def search_target(target):
-    """搜索一个目标厂商，返回 (blocks, urls, ok, errors)。"""
+    """搜索一个目标厂商，返回 (blocks, urls, ok, errors)。配置了 domains 时额外做一次限定官方域名的搜索。"""
     blocks, urls, ok, errors = [], [], 0, []
     queries = [str(q).strip() for q in (target.get("queries") or []) if str(q).strip()]
-    for q in queries[:MAX_QUERIES_PER_TARGET]:
+    doms = [str(d).strip().lower() for d in (target.get("domains") or []) if str(d).strip()]
+    jobs = [(q, None) for q in queries[:MAX_QUERIES_PER_TARGET]]
+    if doms:
+        jobs.append((queries[0] if queries else str(target.get("vendor") or ""), {"include_domains": doms[:5]}))
+    for q, extra in jobs:
+        opts = {"max_results": RESULTS_PER_QUERY}
+        if extra:
+            opts.update(extra)
         try:
-            results = ud.call_tavily(q, {"max_results": RESULTS_PER_QUERY})
+            results = ud.call_tavily(q, opts)
         except Exception as e:
             errors.append(f"{q}: {e}")
             continue
         ok += 1
-        lines = [f"查询：{q}"]
+        lines = [f"查询：{q}" + (f"（限定官方域名：{', '.join(doms[:3])}）" if extra else "")]
         if not results:
             lines.append("（无结果）")
         for r in results[:RESULTS_PER_QUERY]:
@@ -180,7 +200,7 @@ def _text_mentions_host(text, url):
     return h in t or (root and root in t)
 
 
-def accept_add(add, data, allowed_roots, allowed_urls, batch_text=""):
+def accept_add(add, data, allowed_roots, allowed_urls, batch_text="", official_domains=None):
     """校验一条模型给出的 add；通过返回 {"ok": True, "item": clean}，否则 {"error": ...}。"""
     if not isinstance(add, dict):
         return {"error": "add 不是 JSON 对象"}
@@ -213,8 +233,20 @@ def accept_add(add, data, allowed_roots, allowed_urls, batch_text=""):
         return {"error": "字段校验失败：" + "；".join(errs[:3])}
     if host_root(clean["u"]) in THIRD_PARTY_HOSTS:
         return {"error": f"u 使用了第三方汇总/博客站点，需改为厂商官网链接: {clean['u'][:80]}"}
-    if host_root(clean["u"]) not in allowed_roots and not _text_mentions_host(batch_text, clean["u"]):
+    doms = [str(d).strip().lower().lstrip(".") for d in (official_domains or []) if str(d).strip()]
+    if doms:
+        if not _in_domains(clean["u"], doms):
+            return {"error": f"u 不是目标厂商官网域名（允许 {'/'.join(doms[:3])}）: {clean['u'][:80]}"}
+    elif host_root(clean["u"]) not in allowed_roots and not _text_mentions_host(batch_text, clean["u"]):
         return {"error": f"u 的域名不在本次搜索结果内: {clean['u'][:80]}"}
+    # 只有 u 与 source 都来自官方时才允许标 ok，否则降级为 check
+    if clean.get("s") == "ok":
+        if doms:
+            official_ok = _in_domains(clean["u"], doms) and _in_domains(source, doms)
+        else:
+            official_ok = host_root(clean["u"]) in allowed_roots
+        if not official_ok:
+            clean["s"] = "check"
 
     norm_u = normalize_url(clean["u"])
     new_name = normalize_name(clean["n"])
@@ -383,7 +415,9 @@ def main():
             continue
 
         targets_text = "\n".join(
-            f"- {t['vendor']}（分类参考：{t['c']}；相关名称：{'、'.join(str(x) for x in (t.get('names') or []))}）"
+            f"- {t['vendor']}（分类参考：{t['c']}；相关名称：{'、'.join(str(x) for x in (t.get('names') or []))}"
+            + (f"；官网域名：{'、'.join(str(x) for x in (t.get('domains') or []))}" if t.get('domains') else "")
+            + "）"
             for t in batch
         )
         covered_text = "\n".join(
@@ -425,7 +459,7 @@ def main():
                 if batch_added >= MAX_ADDS_PER_BATCH:
                     notes.append("超过单批上限，忽略")
                     break
-                res = accept_add(add, data, allowed_roots, allowed_urls, batch_text)
+                res = accept_add(add, data, allowed_roots, allowed_urls, batch_text, t.get("domains"))
                 if res.get("ok"):
                     insert_item(data, res["item"])
                     item = res["item"]
