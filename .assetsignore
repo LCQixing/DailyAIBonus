@@ -4,3 +4,4 @@ scripts
 wrangler.jsonc
 .assetsignore
 .gitignore
+vendors.json
