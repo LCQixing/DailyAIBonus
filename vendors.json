@@ -1,0 +1,1607 @@
+{
+  "updated": "2026-12-18",
+  "note": "目标厂商覆盖清单：names 为条目名称匹配关键字（仅同分类），ids 为已收录条目 id；脚本据此判断缺口。queries 用于普查与每日缺口发现。",
+  "targets": [
+    {
+      "c": "api",
+      "vendor": "Google Gemini API",
+      "names": [
+        "Gemini"
+      ],
+      "queries": [
+        "Gemini API free tier rate limits 2026"
+      ],
+      "ids": [
+        "gemini-api"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "OpenRouter",
+      "names": [
+        "OpenRouter"
+      ],
+      "queries": [
+        "OpenRouter free models rate limit 2026"
+      ],
+      "ids": [
+        "openrouter"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "Groq",
+      "names": [
+        "Groq"
+      ],
+      "queries": [
+        "Groq API free tier limits 2026"
+      ],
+      "ids": [
+        "groq"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "Cerebras",
+      "names": [
+        "Cerebras"
+      ],
+      "queries": [
+        "Cerebras inference free tier credits 2026"
+      ],
+      "ids": [
+        "cerebras"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "Cloudflare Workers AI",
+      "names": [
+        "Workers AI"
+      ],
+      "queries": [
+        "Cloudflare Workers AI free tier Neurons 2026"
+      ],
+      "ids": [
+        "cf-ai"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "NVIDIA NIM",
+      "names": [
+        "NVIDIA"
+      ],
+      "queries": [
+        "NVIDIA NIM API free credits 2026"
+      ],
+      "ids": [
+        "nvidia"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "Mistral",
+      "names": [
+        "Mistral"
+      ],
+      "queries": [
+        "Mistral API free tier limits 2026"
+      ],
+      "ids": [
+        "mistral"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "xAI Grok",
+      "names": [
+        "xAI"
+      ],
+      "queries": [
+        "xAI Grok API free credits 2026"
+      ],
+      "ids": [
+        "xai"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "DeepSeek",
+      "names": [
+        "DeepSeek"
+      ],
+      "queries": [
+        "DeepSeek API 免费额度 2026"
+      ],
+      "ids": [
+        "deepseek"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "Novita AI",
+      "names": [
+        "Novita"
+      ],
+      "queries": [
+        "Novita AI free credits API 2026"
+      ],
+      "ids": [
+        "novita"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "智谱 BigModel",
+      "names": [
+        "智谱"
+      ],
+      "queries": [
+        "智谱 BigModel 免费模型 API 2026"
+      ],
+      "ids": [
+        "zhipu"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "火山引擎 豆包",
+      "names": [
+        "火山引擎",
+        "豆包"
+      ],
+      "queries": [
+        "火山引擎 方舟 豆包 免费额度 2026"
+      ],
+      "ids": [
+        "volc"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "阿里云百炼",
+      "names": [
+        "百炼",
+        "通义千问"
+      ],
+      "queries": [
+        "阿里云百炼 免费额度 2026"
+      ],
+      "ids": [
+        "aliyun-bailian"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "硅基流动 SiliconFlow",
+      "names": [
+        "硅基流动"
+      ],
+      "queries": [
+        "硅基流动 免费模型 API 2026"
+      ],
+      "ids": [
+        "siliconflow"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "腾讯云大模型",
+      "names": [
+        "腾讯云 TokenHub",
+        "腾讯混元"
+      ],
+      "queries": [
+        "腾讯云 混元 TokenHub 免费额度 2026"
+      ],
+      "ids": [
+        "tencent-tokenhub",
+        "hunyuan"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "百度千帆",
+      "names": [
+        "千帆"
+      ],
+      "queries": [
+        "百度千帆 免费额度 2026"
+      ],
+      "ids": [
+        "qianfan"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "月之暗面 Kimi",
+      "names": [
+        "Kimi"
+      ],
+      "queries": [
+        "Kimi 开放平台 免费额度 2026"
+      ],
+      "ids": [
+        "kimi"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "商汤 SenseNova",
+      "names": [
+        "SenseNova"
+      ],
+      "queries": [
+        "商汤 SenseNova 免费额度 2026"
+      ],
+      "ids": [
+        "sensenova"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "华为云 盘古 / ModelArts",
+      "names": [
+        "华为云"
+      ],
+      "queries": [
+        "华为云 盘古大模型 API 免费额度 2026",
+        "华为云 ModelArts 免费试用 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "讯飞星火",
+      "names": [
+        "讯飞",
+        "星火"
+      ],
+      "queries": [
+        "讯飞星火 Spark API 免费额度 2026",
+        "讯飞开放平台 大模型 免费 Token 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "MiniMax",
+      "names": [
+        "MiniMax",
+        "海螺"
+      ],
+      "queries": [
+        "MiniMax 开放平台 新用户 免费额度 2026",
+        "MiniMax API 免费额度 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "零一万物",
+      "names": [
+        "零一万物",
+        "万知"
+      ],
+      "queries": [
+        "零一万物 API 免费额度 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "百川智能",
+      "names": [
+        "百川"
+      ],
+      "queries": [
+        "百川智能 API 免费额度 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "阶跃星辰",
+      "names": [
+        "阶跃",
+        "StepFun"
+      ],
+      "queries": [
+        "阶跃星辰 StepFun API 免费额度 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "京东云 言犀",
+      "names": [
+        "京东云",
+        "言犀"
+      ],
+      "queries": [
+        "京东云 言犀大模型 API 免费额度 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "面壁智能 MiniCPM",
+      "names": [
+        "面壁"
+      ],
+      "queries": [
+        "面壁智能 MiniCPM API 免费额度 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "生数科技 Vidu",
+      "names": [
+        "Vidu",
+        "生数"
+      ],
+      "queries": [
+        "Vidu API 免费额度 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "Cohere",
+      "names": [
+        "Cohere"
+      ],
+      "queries": [
+        "Cohere API free trial limits 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "Together AI",
+      "names": [
+        "Together"
+      ],
+      "queries": [
+        "Together AI free models API credits 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "Fireworks AI",
+      "names": [
+        "Fireworks"
+      ],
+      "queries": [
+        "Fireworks AI free credits 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "Replicate",
+      "names": [
+        "Replicate"
+      ],
+      "queries": [
+        "Replicate free credits 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "Hugging Face Inference",
+      "names": [
+        "Hugging Face"
+      ],
+      "queries": [
+        "Hugging Face Inference Providers free credits 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "GitHub Models",
+      "names": [
+        "GitHub Models"
+      ],
+      "queries": [
+        "GitHub Models free rate limits 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "SambaNova",
+      "names": [
+        "SambaNova"
+      ],
+      "queries": [
+        "SambaNova Cloud API free tier 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "AI21 Labs",
+      "names": [
+        "AI21"
+      ],
+      "queries": [
+        "AI21 Labs API free tier 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "Perplexity API",
+      "names": [
+        "Perplexity"
+      ],
+      "queries": [
+        "Perplexity API free credits 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "Anthropic Claude API",
+      "names": [
+        "Claude",
+        "Anthropic"
+      ],
+      "queries": [
+        "Anthropic Claude API free credits 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "OpenAI API",
+      "names": [
+        "OpenAI"
+      ],
+      "queries": [
+        "OpenAI API free credits free tier 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "DeepInfra",
+      "names": [
+        "DeepInfra"
+      ],
+      "queries": [
+        "DeepInfra free credits 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "Hyperbolic",
+      "names": [
+        "Hyperbolic"
+      ],
+      "queries": [
+        "Hyperbolic AI API free credits 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "Nebius AI Studio",
+      "names": [
+        "Nebius"
+      ],
+      "queries": [
+        "Nebius AI Studio free credits 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "Scaleway Generative APIs",
+      "names": [
+        "Scaleway"
+      ],
+      "queries": [
+        "Scaleway Generative APIs free tier 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "OVHcloud AI Endpoints",
+      "names": [
+        "OVH"
+      ],
+      "queries": [
+        "OVHcloud AI Endpoints free tier 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "Pollinations.AI",
+      "names": [
+        "Pollinations"
+      ],
+      "queries": [
+        "Pollinations AI free API 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "Voyage AI",
+      "names": [
+        "Voyage"
+      ],
+      "queries": [
+        "Voyage AI embeddings free tier 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "Jina AI",
+      "names": [
+        "Jina"
+      ],
+      "queries": [
+        "Jina AI API free credits 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "ElevenLabs",
+      "names": [
+        "ElevenLabs"
+      ],
+      "queries": [
+        "ElevenLabs API free tier limits 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "Deepgram",
+      "names": [
+        "Deepgram"
+      ],
+      "queries": [
+        "Deepgram free credits 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "AssemblyAI",
+      "names": [
+        "AssemblyAI"
+      ],
+      "queries": [
+        "AssemblyAI free tier 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "Stability AI",
+      "names": [
+        "Stability"
+      ],
+      "queries": [
+        "Stability AI API free credits 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "fal.ai",
+      "names": [
+        "fal.ai"
+      ],
+      "queries": [
+        "fal.ai free credits 2026"
+      ]
+    },
+    {
+      "c": "api",
+      "vendor": "Muse",
+      "names": [
+        "Muse"
+      ],
+      "queries": [
+        "Muse AI API free credits 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "Google Antigravity",
+      "names": [
+        "Antigravity"
+      ],
+      "queries": [
+        "Google Antigravity free tier 2026"
+      ],
+      "ids": [
+        "antigravity"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "Kiro",
+      "names": [
+        "Kiro"
+      ],
+      "queries": [
+        "Kiro AI IDE free plan credits 2026"
+      ],
+      "ids": [
+        "kiro"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "Devin Desktop / Windsurf",
+      "names": [
+        "Windsurf",
+        "Devin"
+      ],
+      "queries": [
+        "Windsurf Devin free plan 2026"
+      ],
+      "ids": [
+        "devin-desktop"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "Zed",
+      "names": [
+        "Zed"
+      ],
+      "queries": [
+        "Zed editor AI free plan 2026"
+      ],
+      "ids": [
+        "zed"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "Cursor",
+      "names": [
+        "Cursor"
+      ],
+      "queries": [
+        "Cursor free plan limits 2026"
+      ],
+      "ids": [
+        "cursor"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "GitHub Copilot Free",
+      "names": [
+        "Copilot"
+      ],
+      "queries": [
+        "GitHub Copilot Free plan limits 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "Trae",
+      "names": [
+        "Trae"
+      ],
+      "queries": [
+        "Trae AI IDE free plan 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "通义灵码",
+      "names": [
+        "灵码",
+        "Lingma"
+      ],
+      "queries": [
+        "通义灵码 免费个人版 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "文心快码",
+      "names": [
+        "文心快码",
+        "Comate"
+      ],
+      "queries": [
+        "文心快码 Comate 免费版 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "CodeGeeX",
+      "names": [
+        "CodeGeeX"
+      ],
+      "queries": [
+        "CodeGeeX 免费版 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "讯飞 iFlyCode",
+      "names": [
+        "iFlyCode"
+      ],
+      "queries": [
+        "讯飞 iFlyCode 免费版 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "腾讯 CodeBuddy",
+      "names": [
+        "CodeBuddy"
+      ],
+      "queries": [
+        "腾讯 CodeBuddy 免费额度 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "豆包 MarsCode",
+      "names": [
+        "MarsCode"
+      ],
+      "queries": [
+        "豆包 MarsCode 免费 AI IDE 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "Cline",
+      "names": [
+        "Cline"
+      ],
+      "queries": [
+        "Cline AI coding extension free 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "Roo Code",
+      "names": [
+        "Roo Code"
+      ],
+      "queries": [
+        "Roo Code AI free 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "Continue",
+      "names": [
+        "Continue"
+      ],
+      "queries": [
+        "Continue.dev free AI code assistant 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "Kilo Code",
+      "names": [
+        "Kilo"
+      ],
+      "queries": [
+        "Kilo Code free credits 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "Aider",
+      "names": [
+        "Aider"
+      ],
+      "queries": [
+        "Aider AI pair programming free 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "OpenHands",
+      "names": [
+        "OpenHands"
+      ],
+      "queries": [
+        "OpenHands free credits 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "Goose",
+      "names": [
+        "Goose"
+      ],
+      "queries": [
+        "Goose Block AI agent free 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "Sourcegraph Amp",
+      "names": [
+        "Amp"
+      ],
+      "queries": [
+        "Sourcegraph Amp free tier 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "Augment Code",
+      "names": [
+        "Augment"
+      ],
+      "queries": [
+        "Augment Code free tier 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "Qodo",
+      "names": [
+        "Qodo"
+      ],
+      "queries": [
+        "Qodo free plan 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "Lovable",
+      "names": [
+        "Lovable"
+      ],
+      "queries": [
+        "Lovable free plan credits 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "Bolt.new",
+      "names": [
+        "Bolt"
+      ],
+      "queries": [
+        "Bolt.new free tokens per day 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "v0",
+      "names": [
+        "v0"
+      ],
+      "queries": [
+        "v0 Vercel free credits 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "Replit",
+      "names": [
+        "Replit"
+      ],
+      "queries": [
+        "Replit free plan agent credits 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "Firebase Studio",
+      "names": [
+        "Firebase Studio"
+      ],
+      "queries": [
+        "Firebase Studio free plan 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "Qwen Code",
+      "names": [
+        "Qwen Code"
+      ],
+      "queries": [
+        "Qwen Code CLI free quota 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "OpenCode",
+      "names": [
+        "OpenCode"
+      ],
+      "queries": [
+        "OpenCode AI coding agent free 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "Factory Droid",
+      "names": [
+        "Droid"
+      ],
+      "queries": [
+        "Factory Droid free tier 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "JetBrains AI",
+      "names": [
+        "JetBrains"
+      ],
+      "queries": [
+        "JetBrains AI Assistant free tier 2026"
+      ]
+    },
+    {
+      "c": "tool",
+      "vendor": "Muse",
+      "names": [
+        "Muse"
+      ],
+      "queries": [
+        "Muse AI coding agent free plan 2026"
+      ]
+    },
+    {
+      "c": "vps",
+      "vendor": "Oracle Cloud Always Free",
+      "names": [
+        "Oracle"
+      ],
+      "queries": [
+        "Oracle Cloud Always Free 2026"
+      ],
+      "ids": [
+        "oracle"
+      ]
+    },
+    {
+      "c": "vps",
+      "vendor": "Google Cloud",
+      "names": [
+        "Google Cloud"
+      ],
+      "queries": [
+        "Google Cloud free tier 2026"
+      ],
+      "ids": [
+        "gcp"
+      ]
+    },
+    {
+      "c": "vps",
+      "vendor": "AWS Free Tier",
+      "names": [
+        "AWS"
+      ],
+      "queries": [
+        "AWS Free Tier credits 2026"
+      ],
+      "ids": [
+        "aws"
+      ]
+    },
+    {
+      "c": "vps",
+      "vendor": "Microsoft Azure",
+      "names": [
+        "Azure"
+      ],
+      "queries": [
+        "Microsoft Azure free account credits 2026"
+      ],
+      "ids": [
+        "azure"
+      ]
+    },
+    {
+      "c": "vps",
+      "vendor": "阿里云 ECS",
+      "names": [
+        "阿里云 ECS"
+      ],
+      "queries": [
+        "阿里云 免费试用 云服务器 2026"
+      ],
+      "ids": [
+        "aliyun-ecs"
+      ]
+    },
+    {
+      "c": "vps",
+      "vendor": "腾讯云轻量",
+      "names": [
+        "腾讯云轻量"
+      ],
+      "queries": [
+        "腾讯云 轻量应用服务器 免费试用 2026"
+      ],
+      "ids": [
+        "tencent-lh"
+      ]
+    },
+    {
+      "c": "vps",
+      "vendor": "alwaysdata",
+      "names": [
+        "alwaysdata"
+      ],
+      "queries": [
+        "alwaysdata free plan 2026"
+      ],
+      "ids": [
+        "alwaysdata"
+      ]
+    },
+    {
+      "c": "vps",
+      "vendor": "华为云",
+      "names": [
+        "华为云"
+      ],
+      "queries": [
+        "华为云 免费试用 云服务器 2026",
+        "华为云 Flexus 免费试用 2026"
+      ]
+    },
+    {
+      "c": "vps",
+      "vendor": "京东云",
+      "names": [
+        "京东云"
+      ],
+      "queries": [
+        "京东云 免费试用 云服务器 2026"
+      ]
+    },
+    {
+      "c": "vps",
+      "vendor": "UCloud",
+      "names": [
+        "UCloud"
+      ],
+      "queries": [
+        "UCloud 免费试用 云服务器 2026"
+      ]
+    },
+    {
+      "c": "vps",
+      "vendor": "天翼云",
+      "names": [
+        "天翼云"
+      ],
+      "queries": [
+        "天翼云 免费试用 云主机 2026"
+      ]
+    },
+    {
+      "c": "vps",
+      "vendor": "移动云",
+      "names": [
+        "移动云"
+      ],
+      "queries": [
+        "移动云 免费试用 云主机 2026"
+      ]
+    },
+    {
+      "c": "vps",
+      "vendor": "IBM Cloud",
+      "names": [
+        "IBM Cloud"
+      ],
+      "queries": [
+        "IBM Cloud free tier Lite plan 2026"
+      ]
+    },
+    {
+      "c": "vps",
+      "vendor": "Scaleway",
+      "names": [
+        "Scaleway"
+      ],
+      "queries": [
+        "Scaleway free tier instances 2026"
+      ]
+    },
+    {
+      "c": "vps",
+      "vendor": "Koyeb",
+      "names": [
+        "Koyeb"
+      ],
+      "queries": [
+        "Koyeb free tier 2026"
+      ]
+    },
+    {
+      "c": "vps",
+      "vendor": "Fly.io",
+      "names": [
+        "Fly.io"
+      ],
+      "queries": [
+        "Fly.io free allowances 2026"
+      ]
+    },
+    {
+      "c": "vps",
+      "vendor": "Railway",
+      "names": [
+        "Railway"
+      ],
+      "queries": [
+        "Railway free trial credits 2026"
+      ]
+    },
+    {
+      "c": "vps",
+      "vendor": "Northflank",
+      "names": [
+        "Northflank"
+      ],
+      "queries": [
+        "Northflank free tier 2026"
+      ]
+    },
+    {
+      "c": "vps",
+      "vendor": "DigitalOcean",
+      "names": [
+        "DigitalOcean"
+      ],
+      "queries": [
+        "DigitalOcean free trial credits 2026"
+      ]
+    },
+    {
+      "c": "vps",
+      "vendor": "Akamai / Linode",
+      "names": [
+        "Linode",
+        "Akamai"
+      ],
+      "queries": [
+        "Akamai Cloud Linode free credits 2026"
+      ]
+    },
+    {
+      "c": "vps",
+      "vendor": "Vultr",
+      "names": [
+        "Vultr"
+      ],
+      "queries": [
+        "Vultr free trial credit 2026"
+      ]
+    },
+    {
+      "c": "host",
+      "vendor": "Cloudflare Pages / Workers",
+      "names": [
+        "Cloudflare Pages"
+      ],
+      "queries": [
+        "Cloudflare Pages Workers free static hosting 2026"
+      ],
+      "ids": [
+        "cf-pages"
+      ]
+    },
+    {
+      "c": "host",
+      "vendor": "Vercel",
+      "names": [
+        "Vercel"
+      ],
+      "queries": [
+        "Vercel Hobby free plan 2026"
+      ],
+      "ids": [
+        "vercel"
+      ]
+    },
+    {
+      "c": "host",
+      "vendor": "Netlify",
+      "names": [
+        "Netlify"
+      ],
+      "queries": [
+        "Netlify free plan 2026"
+      ],
+      "ids": [
+        "netlify"
+      ]
+    },
+    {
+      "c": "host",
+      "vendor": "GitHub Pages",
+      "names": [
+        "GitHub Pages"
+      ],
+      "queries": [
+        "GitHub Pages free hosting 2026"
+      ],
+      "ids": [
+        "gh-pages"
+      ]
+    },
+    {
+      "c": "host",
+      "vendor": "Render",
+      "names": [
+        "Render"
+      ],
+      "queries": [
+        "Render free tier web service 2026"
+      ],
+      "ids": [
+        "render"
+      ]
+    },
+    {
+      "c": "host",
+      "vendor": "InfinityFree",
+      "names": [
+        "InfinityFree"
+      ],
+      "queries": [
+        "InfinityFree free hosting 2026"
+      ],
+      "ids": [
+        "infinityfree"
+      ]
+    },
+    {
+      "c": "host",
+      "vendor": "GitLab Pages",
+      "names": [
+        "GitLab Pages"
+      ],
+      "queries": [
+        "GitLab Pages free static hosting 2026"
+      ]
+    },
+    {
+      "c": "host",
+      "vendor": "Codeberg Pages",
+      "names": [
+        "Codeberg"
+      ],
+      "queries": [
+        "Codeberg Pages free hosting 2026"
+      ]
+    },
+    {
+      "c": "host",
+      "vendor": "Firebase Hosting",
+      "names": [
+        "Firebase Hosting"
+      ],
+      "queries": [
+        "Firebase Hosting free plan 2026"
+      ]
+    },
+    {
+      "c": "host",
+      "vendor": "Surge.sh",
+      "names": [
+        "Surge"
+      ],
+      "queries": [
+        "Surge.sh free static hosting 2026"
+      ]
+    },
+    {
+      "c": "host",
+      "vendor": "Deno Deploy",
+      "names": [
+        "Deno Deploy"
+      ],
+      "queries": [
+        "Deno Deploy free tier 2026"
+      ]
+    },
+    {
+      "c": "host",
+      "vendor": "Zeabur",
+      "names": [
+        "Zeabur"
+      ],
+      "queries": [
+        "Zeabur free plan 2026"
+      ]
+    },
+    {
+      "c": "host",
+      "vendor": "Neocities",
+      "names": [
+        "Neocities"
+      ],
+      "queries": [
+        "Neocities free plan 2026"
+      ]
+    },
+    {
+      "c": "host",
+      "vendor": "Fleek",
+      "names": [
+        "Fleek"
+      ],
+      "queries": [
+        "Fleek free hosting 2026"
+      ]
+    },
+    {
+      "c": "host",
+      "vendor": "AWS Amplify",
+      "names": [
+        "Amplify"
+      ],
+      "queries": [
+        "AWS Amplify Hosting free tier 2026"
+      ]
+    },
+    {
+      "c": "host",
+      "vendor": "Read the Docs",
+      "names": [
+        "Read the Docs"
+      ],
+      "queries": [
+        "Read the Docs free docs hosting 2026"
+      ]
+    },
+    {
+      "c": "host",
+      "vendor": "腾讯云 CloudBase",
+      "names": [
+        "CloudBase"
+      ],
+      "queries": [
+        "腾讯云 CloudBase 静态托管 免费版 2026"
+      ]
+    },
+    {
+      "c": "domain",
+      "vendor": "EU.org",
+      "names": [
+        "EU.org"
+      ],
+      "queries": [
+        "EU.org free domain 2026"
+      ],
+      "ids": [
+        "euorg"
+      ]
+    },
+    {
+      "c": "domain",
+      "vendor": "is-a.dev",
+      "names": [
+        "is-a.dev"
+      ],
+      "queries": [
+        "is-a.dev free subdomain 2026"
+      ],
+      "ids": [
+        "isadev"
+      ]
+    },
+    {
+      "c": "domain",
+      "vendor": "Open Domains",
+      "names": [
+        "Open Domains"
+      ],
+      "queries": [
+        "Open Domains free subdomain 2026"
+      ],
+      "ids": [
+        "opendomains"
+      ]
+    },
+    {
+      "c": "domain",
+      "vendor": "js.org",
+      "names": [
+        "js.org"
+      ],
+      "queries": [
+        "js.org free subdomain 2026"
+      ],
+      "ids": [
+        "jsorg"
+      ]
+    },
+    {
+      "c": "domain",
+      "vendor": "DigitalPlat",
+      "names": [
+        "DigitalPlat"
+      ],
+      "queries": [
+        "DigitalPlat FreeDomain free subdomain 2026"
+      ]
+    },
+    {
+      "c": "domain",
+      "vendor": "DNSHE",
+      "names": [
+        "DNSHE"
+      ],
+      "queries": [
+        "DNSHE free subdomain 2026"
+      ]
+    },
+    {
+      "c": "domain",
+      "vendor": "pp.ua",
+      "names": [
+        "pp.ua"
+      ],
+      "queries": [
+        "pp.ua free domain 2026"
+      ]
+    },
+    {
+      "c": "domain",
+      "vendor": "DuckDNS",
+      "names": [
+        "DuckDNS"
+      ],
+      "queries": [
+        "DuckDNS free subdomain 2026"
+      ]
+    },
+    {
+      "c": "domain",
+      "vendor": "isroot.in",
+      "names": [
+        "isroot"
+      ],
+      "queries": [
+        "isroot.in free subdomain 2026"
+      ]
+    },
+    {
+      "c": "program",
+      "vendor": "GitHub Student Developer Pack",
+      "names": [
+        "GitHub 学生",
+        "Student Developer Pack"
+      ],
+      "queries": [
+        "GitHub Student Developer Pack 2026"
+      ],
+      "ids": [
+        "gh-student"
+      ]
+    },
+    {
+      "c": "program",
+      "vendor": "Anthropic 初创计划",
+      "names": [
+        "Anthropic 初创"
+      ],
+      "queries": [
+        "Anthropic startup program credits 2026"
+      ],
+      "ids": [
+        "anthropic-startups"
+      ]
+    },
+    {
+      "c": "program",
+      "vendor": "AWS Activate",
+      "names": [
+        "Activate"
+      ],
+      "queries": [
+        "AWS Activate startups credits 2026"
+      ]
+    },
+    {
+      "c": "program",
+      "vendor": "Google for Startups Cloud",
+      "names": [
+        "Google for Startups"
+      ],
+      "queries": [
+        "Google for Startups Cloud Program credits 2026"
+      ]
+    },
+    {
+      "c": "program",
+      "vendor": "Microsoft for Startups",
+      "names": [
+        "Microsoft for Startups",
+        "Founders Hub"
+      ],
+      "queries": [
+        "Microsoft for Startups Founders Hub credits 2026"
+      ]
+    },
+    {
+      "c": "program",
+      "vendor": "NVIDIA Inception",
+      "names": [
+        "Inception"
+      ],
+      "queries": [
+        "NVIDIA Inception program benefits 2026"
+      ]
+    },
+    {
+      "c": "program",
+      "vendor": "Cloudflare Startup Program",
+      "names": [
+        "Cloudflare Startup",
+        "Cloudflare 初创"
+      ],
+      "queries": [
+        "Cloudflare startup program credits 2026"
+      ]
+    },
+    {
+      "c": "program",
+      "vendor": "Azure for Students",
+      "names": [
+        "Azure for Students"
+      ],
+      "queries": [
+        "Azure for Students free credits 2026"
+      ]
+    },
+    {
+      "c": "program",
+      "vendor": "JetBrains 学生",
+      "names": [
+        "JetBrains 学生",
+        "JetBrains Student"
+      ],
+      "queries": [
+        "JetBrains student free license 2026"
+      ]
+    },
+    {
+      "c": "program",
+      "vendor": "阿里云创业者计划",
+      "names": [
+        "阿里云创业者",
+        "创业者计划"
+      ],
+      "queries": [
+        "阿里云 创业者计划 扶持 2026"
+      ]
+    },
+    {
+      "c": "program",
+      "vendor": "腾讯云初创计划",
+      "names": [
+        "腾讯云初创",
+        "初创计划"
+      ],
+      "queries": [
+        "腾讯云 初创计划 扶持 2026"
+      ]
+    },
+    {
+      "c": "program",
+      "vendor": "华为云初创计划",
+      "names": [
+        "华为云初创"
+      ],
+      "queries": [
+        "华为云 初创计划 扶持 2026"
+      ]
+    },
+    {
+      "c": "program",
+      "vendor": "OpenAI for Startups",
+      "names": [
+        "OpenAI for Startups"
+      ],
+      "queries": [
+        "OpenAI for Startups credits 2026"
+      ]
+    }
+  ]
+}

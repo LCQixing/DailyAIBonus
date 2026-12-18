@@ -3,8 +3,9 @@
 """freebie-site 每日数据更新脚本（供 GitHub Actions 调用，仅依赖 Python 标准库）。
 
 流程：
-1. 读取仓库根目录的 data.json；
-2. 用 Tavily 搜索 API（免费层每月 1,000 credits）按当日轮换计划搜索相关动态；
+1. 读取仓库根目录的 data.json 与 vendors.json（目标厂商覆盖清单）；
+2. 用 Tavily 搜索 API（免费层每月 1,000 credits）按当日轮换计划搜索相关动态：
+   新闻发现、即将截止、待复核、新/试用、缺口厂商发现（vendors.json 里尚未覆盖的厂商轮换）、陈旧条目复核；
 3. 把搜索结果附进 prompt，调用 Gemini（不带 Google 搜索接地）核查并产出补丁；
 4. 把模型返回的补丁（ops: add/update/remove，changes: 时间线）逐条校验后应用到内存中的数据；
 5. 只有在确有可核实变动时才写回 data.json，并通过 GITHUB_OUTPUT 输出 commit_message；
@@ -45,9 +46,19 @@ API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 HTTP_TIMEOUT = 300
 TAVILY_URL = "https://api.tavily.com/search"
 TAVILY_TIMEOUT = 40
-MAX_SEARCH_QUERIES = 10   # 每天最多搜索条数（basic 1 credit/条，月耗 ≤ 300，远低于免费层 1,000）
+MAX_SEARCH_QUERIES = 16   # 每天最多搜索条数（basic 1 credit/条，月耗 ≤ 480，仍低于免费层 1,000）
 RESULTS_PER_QUERY = 4
 SNIPPET_LEN = 500
+
+# 每日 16 条搜索的分配：新闻发现 2 + 即将截止 1 + 待复核 3 + 新/试用 2 + 缺口厂商发现 4 + 陈旧条目复核 4
+NEWS_QUERIES = 2
+ENDING_QUERIES = 1
+CHECK_QUERIES = 3
+NEW_TRIAL_QUERIES = 2
+DISCOVERY_QUERIES = 4
+STALE_QUERIES = 4
+VENDOR_RECHECK_DAYS = 60  # 缺口厂商查过一次（未收录到）后，60 天内不再占用发现查询
+VENDORS_FILE = ROOT / "vendors.json"
 
 CATS = ("api", "tool", "vps", "host", "domain", "program")
 TYPES = ("forever", "new", "trial", "apply")
@@ -61,7 +72,7 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # v 字段历史上存在 "2026-11"、"2026" 这类不完整写法，校验时兼容，但新增条目必须写完整日期
 V_RE = re.compile(r"^(\d{4})(?:-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?)?$")
 
-MAX_OPS = 8          # 单日最多采纳的操作数（模型给出更多则整批拒绝）
+MAX_OPS = 12          # 单日最多采纳的操作数（模型给出更多则整批拒绝）
 MAX_REMOVES = 3      # 单日最多删除条目数
 MAX_CHANGE_ENTRIES = 4
 MAX_LEN = {"n": 40, "o": 50, "d": 200, "x": 80}
@@ -77,7 +88,8 @@ data.json 记录了 AI 与云服务领域的免费福利：免费 API 额度、�
 2. 带 end 字段、且 end 在 {{today}} 之后 60 天内（即 {{end_soon}} 前）或已经过去的活动；
 3. t 为 "new" 或 "trial" 的条目（新用户赠送 / 限时活动最容易过期）；
 4. changes 里最近事件的后续进展（活动延期、额度再次调整、服务改名或迁移）；
-5. 近期新出现、值得收录的免费福利（用 add 新增）。
+5. 标注为「缺口厂商」的搜索结果：清单里还没有这些厂商的条目，若资料显示其有官方免费额度 / 免费层 / 免费工具，请用 add 收录（同一厂商同一产品已存在则改用 update）。
+6. 近期新出现、值得收录的免费福利（用 add 新增）。
 
 【判定原则】
 - 只采纳官方来源（官网、官方定价页、官方文档/公告/博客）能核实的信息；第三方报道只能当线索，须以官方页面为准。
@@ -85,6 +97,7 @@ data.json 记录了 AI 与云服务领域的免费福利：免费 API 额度、�
 - 只记录实质变化：额度增减、免费层下线或新增、截止日期变更、计费规则调整、产品改名或迁移。措辞润色、无依据的传闻一律不改。
 - 如果最近 7 天没有可核实的实质变化：ops 和 changes 都返回空数组，并在 summary 里说明核查了哪些条目。
 - 回答会被程序直接解析并写入公开网站，禁止编造；每条操作都要给出 reason 和官方 source，source 必须来自【搜索资料】里的链接或对应条目的官网 u 链接；搜索资料无法支撑的操作不要输出。
+- 新增条目（add）：只依据本次【搜索资料】；资料没写明免费额度/价格/次数，或无法确认是否仍有效的，不要为凑数新增。add 的 id 不得与【已收录条目】里任何 id 重复；同一厂商同一产品已有条目时只能 update，不得重复 add。
 
 【字段规范（沿用现有格式）】
 - id：唯一标识，小写字母/数字/连字符，如 gemini-api
@@ -109,11 +122,14 @@ data.json 记录了 AI 与云服务领域的免费福利：免费 API 额度、�
   删除：{{"op":"remove","id":"...","reason":"中文依据","source":"https://..."}}
 - changes 元素：{{"d":"YYYY-MM-DD","x":"中文一句话说明（≤ 50 字）","k":"down|ending|up|move"}}
   down=缩水/下线/加价，ending=即将截止，up=新增/加量/免费，move=迁移/改名/调整
-- ops 最多 8 条；changes 最多 4 条，只记录重大变化，没有就给 []
-- update 时如果已核实到最新信息，把 v 设为 "{{today}}"
+- ops 最多 12 条；changes 最多 4 条，只记录重大变化，没有就给 []
+- update 时如果已核实到最新信息，把 v 设为 "{{today}}"；add 新增条目的 v 必须写成 "{{today}}"
 
 【当前 data.json】
 {{data}}
+
+【已收录条目（id｜分类｜名称｜核心额度）】
+{{covered}}
 
 【搜索资料】
 {{search}}
@@ -437,10 +453,81 @@ def _rotate(lst, k):
     return lst[k:] + lst[:k]
 
 
-def build_search_plan(data):
-    """根据 data.json 生成当天的搜索计划（同一天结果稳定，逐日轮换以覆盖全部条目）。"""
+def _pick_rotated(lst, k, day):
+    """从有序列表中按天取不重叠的一组：同一天结果稳定，逐日滑动 k 个，约 len/k 天覆盖全部。"""
+    if not lst or k <= 0:
+        return []
+    if k >= len(lst):
+        return list(lst)
+    start = (day * k) % len(lst)
+    out = lst[start:start + k]
+    if len(out) < k:
+        out += lst[: k - len(out)]
+    return out
+
+
+def load_vendors():
+    """读取 vendors.json（目标厂商清单）。文件缺失或损坏时不阻塞主流程，仅返回空清单。"""
+    if not VENDORS_FILE.exists():
+        return {"targets": []}
+    try:
+        v = json.loads(VENDORS_FILE.read_text(encoding="utf-8"))
+        if not isinstance(v, dict) or not isinstance(v.get("targets"), list):
+            raise ValueError("缺少 targets 数组")
+        return v
+    except Exception as e:
+        log(f"警告：vendors.json 读取失败（{e}），本次跳过缺口厂商发现")
+        return {"targets": []}
+
+
+def target_covered(target, items):
+    """目标厂商是否已被同分类的某个条目覆盖（显式 id 或名称关键字）。"""
+    c = target.get("c")
+    ids = set(target.get("ids") or [])
+    names = [str(x).lower() for x in (target.get("names") or []) if str(x).strip()]
+    for it in items:
+        if it.get("c") != c:
+            continue
+        if it.get("id") in ids:
+            return True
+        n = str(it.get("n") or "").lower()
+        if any(nm in n for nm in names):
+            return True
+    return False
+
+
+def vendor_coverage(data, vendors):
+    """统计目标厂商覆盖情况：总数、已覆盖数、缺口列表、按分类明细。"""
+    targets = vendors.get("targets") or []
+    missing, by_cat = [], {}
+    for t in targets:
+        c = str(t.get("c") or "?")
+        stat = by_cat.setdefault(c, {"total": 0, "covered": 0})
+        stat["total"] += 1
+        if target_covered(t, data["items"]):
+            stat["covered"] += 1
+        else:
+            missing.append(t)
+    return {"total": len(targets), "covered": len(targets) - len(missing),
+            "missing": missing, "by_cat": by_cat}
+
+
+def vendor_due(target, today):
+    """缺口厂商是否已过冷却期（从未查过，或上次普查已超过 VENDOR_RECHECK_DAYS 天）。"""
+    checked = str(target.get("checked") or "")
+    if not checked:
+        return True
+    try:
+        return (today - dt.date.fromisoformat(checked)).days >= VENDOR_RECHECK_DAYS
+    except ValueError:
+        return True
+
+
+def build_search_plan(data, vendors=None):
+    """根据 data.json 与 vendors.json 生成当天的搜索计划（同一天结果稳定，逐日轮换）。"""
     items = data["items"]
     day = TODAY.toordinal()
+    vendors = vendors if vendors is not None else load_vendors()
     plan = [
         {"label": "news", "q": "AI API free tier limits change new free credits developer news",
          "opts": {"topic": "news", "time_range": "week", "max_results": 6}},
@@ -458,21 +545,36 @@ def build_search_plan(data):
 
     ending = [it for it in items if it.get("s") == "ending" or (it.get("end") and it["end"] <= END_SOON_S)]
     ending.sort(key=lambda x: (x.get("end") or "9999-99-99", x["id"]))
-    for it in _rotate(ending, day)[:2]:
+    for it in _pick_rotated(ending, ENDING_QUERIES, day):
         add("ending", it, "活动 截止 2026" if it.get("cn") else "promo deadline 2026")
 
     checks = sorted([it for it in items if it.get("s") == "check"], key=lambda x: (x.get("v", ""), x["id"]))
-    for it in _rotate(checks, day)[:4]:
+    for it in _pick_rotated(checks, CHECK_QUERIES, day):
         add("check", it, "免费额度 2026" if it.get("cn") else "free tier limits 2026")
 
     nt = sorted([it for it in items if it.get("t") in ("new", "trial") and it["id"] not in used],
                 key=lambda x: (x.get("v", ""), x["id"]))
-    for it in _rotate(nt, day)[:3]:
+    for it in _pick_rotated(nt, NEW_TRIAL_QUERIES, day):
         add("new", it, "免费额度 2026" if it.get("cn") else "free tier 2026")
 
+    # 缺口厂商发现：vendors.json 中尚未覆盖、且不在冷却期的目标，按 (上次普查, 分类, 名称) 轮换
+    cov = vendor_coverage(data, vendors)
+    cands = [t for t in cov["missing"] if t.get("queries") and vendor_due(t, TODAY)]
+    cands.sort(key=lambda t: (str(t.get("checked") or ""), str(t.get("c") or ""), str(t.get("vendor") or "")))
+    for t in _pick_rotated(cands, DISCOVERY_QUERIES, day):
+        qs = t["queries"]
+        plan.append({"label": f"discover:{t['vendor']}", "q": str(qs[day % len(qs)]),
+                     "vendor": str(t["vendor"]), "opts": {"max_results": RESULTS_PER_QUERY}})
+
+    # 陈旧条目复核：按 v 从旧到新轮换，优先复核最久没核实过的条目
     rest = sorted([it for it in items if it["id"] not in used], key=lambda x: (x.get("v", ""), x["id"]))
-    for it in _rotate(rest, day)[: MAX_SEARCH_QUERIES - len(plan)]:
-        add("old", it, "免费额度 2026" if it.get("cn") else "free tier limits 2026")
+    for it in _pick_rotated(rest, STALE_QUERIES, day):
+        add("stale", it, "免费额度 2026" if it.get("cn") else "free tier limits 2026")
+
+    # 某个类别候选不足时（例如 check 为空、缺口厂商都查过了），用剩余条目补足预算
+    rest2 = sorted([it for it in items if it["id"] not in used], key=lambda x: (x.get("v", ""), x["id"]))
+    for it in _pick_rotated(rest2, max(0, MAX_SEARCH_QUERIES - len(plan)), day):
+        add("stale", it, "免费额度 2026" if it.get("cn") else "free tier limits 2026")
     return plan[:MAX_SEARCH_QUERIES]
 
 
@@ -541,7 +643,12 @@ def run_searches(plan):
             log(f"  [搜索失败] {q['q']} — {e}")
             continue
         ok += 1
-        note = f"（针对条目 {q['item']}）" if q.get("item") else ""
+        if q.get("vendor"):
+            note = f"（缺口厂商：{q['vendor']}，如资料显示其有官方免费额度/免费工具，请新增条目）"
+        elif q.get("item"):
+            note = f"（针对条目 {q['item']}）"
+        else:
+            note = ""
         lines = [f"### 搜索 {i}：{q['q']}{note}"]
         if not results:
             lines.append("（无结果）")
@@ -745,7 +852,7 @@ def write_step_summary(text):
         f.write(text if text.endswith("\n") else text + "\n")
 
 
-def build_markdown(model, data_before, new_data, changed, report, sources):
+def build_markdown(model, data_before, new_data, changed, report, sources, coverage=None):
     lines = [f"## freebie-site 每日更新 {TODAY_S}（模型 `{model}`）", ""]
     if not changed:
         lines.append("**今日无可核实的变动，未修改 data.json。**")
@@ -771,6 +878,28 @@ def build_markdown(model, data_before, new_data, changed, report, sources):
         lines += ["### 被跳过的内容（未写入）", ""]
         for d in report["dropped"]:
             lines.append(f"- {d}")
+        lines.append("")
+
+    if coverage:
+        before, after = coverage
+        cat_names = {"api": "API", "tool": "工具", "vps": "云服务器", "host": "托管",
+                     "domain": "域名", "program": "扶持计划"}
+        lines += ["### 覆盖统计", ""]
+        parts = []
+        for c in CATS:
+            cnt = sum(1 for it in new_data["items"] if it.get("c") == c)
+            st = after["by_cat"].get(c) or {"total": 0, "covered": 0}
+            parts.append(f"{cat_names.get(c, c)} {cnt} 条（目标 {st['covered']}/{st['total']}）")
+        lines.append("- 条目分类：" + "；".join(parts))
+        gained = max(after["covered"] - before["covered"], 0)
+        lines.append(f"- 目标厂商覆盖：{after['covered']}/{after['total']}"
+                     f"（本次新覆盖 {gained} 个），缺口 {len(after['missing'])} 个")
+        n_check = sum(1 for it in new_data["items"] if it.get("s") == "check")
+        n_ending = sum(1 for it in new_data["items"] if it.get("s") == "ending")
+        lines.append(f"- 待复核（check）{n_check} 条，即将截止（ending）{n_ending} 条")
+        if after["missing"]:
+            names = "、".join(str(t.get("vendor")) for t in after["missing"][:12])
+            lines.append(f"- 缺口示例：{names}" + (" 等" if len(after["missing"]) > 12 else ""))
         lines.append("")
 
     if sources:
@@ -817,14 +946,19 @@ def main():
         return 1
 
     log(f"开始更新：{TODAY_S}，当前 {len(data['items'])} 条")
+    vendors = load_vendors()
+    cov_before = vendor_coverage(data, vendors)
+    log(f"目标厂商覆盖：{cov_before['covered']}/{cov_before['total']}，缺口 {len(cov_before['missing'])} 个")
     try:
-        plan = build_search_plan(data)
+        plan = build_search_plan(data, vendors)
         search_text, sources, st = run_searches(plan)
         log(f"搜索完成：{st['ok']}/{st['queries']} 条查询成功，引用 {len(sources)} 个来源")
 
         prompt = PROMPT_TEMPLATE
         prompt = prompt.replace("{{today}}", TODAY_S).replace("{{since}}", SINCE_S).replace("{{end_soon}}", END_SOON_S)
-        prompt = prompt.replace("{{data}}", dump_data(data)).replace("{{search}}", search_text)
+        covered_text = "\n".join(f"- {it['id']}｜{it['c']}｜{it['n']}｜{it['o']}" for it in data["items"])
+        prompt = (prompt.replace("{{data}}", dump_data(data))
+                  .replace("{{covered}}", covered_text).replace("{{search}}", search_text))
         log(f"prompt {len(prompt)} 字符，开始调用 Gemini")
         resp, model = call_gemini(prompt)
         text, finish = extract_result(resp)
@@ -848,12 +982,14 @@ def main():
                 log(f"重试后仍无法解析为 JSON（{e2}）；原始输出前 400 字符：{text[:400]!r}")
                 raise
         new_data, changed, report = apply_patch(data, patch)
+        cov_after = vendor_coverage(new_data, vendors)
     except Exception as e:
         log(f"更新失败：{e}")
         write_step_summary(f"## freebie-site 每日更新 {TODAY_S} 失败\n\n```\n{e}\n```\n")
         return 1
 
-    write_step_summary(build_markdown(model, data, new_data, changed, report, sources))
+    write_step_summary(build_markdown(model, data, new_data, changed, report, sources,
+                                      coverage=(cov_before, cov_after)))
 
     if not changed:
         log(f"今日无变化：{report.get('summary') or '（无总结）'}")

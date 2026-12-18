@@ -1,0 +1,77 @@
+name: 全量普查补充免费福利数据
+
+on:
+  workflow_dispatch:
+    inputs:
+      categories:
+        description: "要普查的分类：all 或逗号分隔（api,tool,vps,host,domain,program）"
+        required: false
+        default: "all"
+      max_targets:
+        description: "本次最多检查多少个目标厂商（0 = 全部）"
+        required: false
+        default: "0"
+      force:
+        description: "true = 忽略冷却期，重查所有未覆盖目标"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-update
+  cancel-in-progress: false
+
+jobs:
+  survey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: 拉取仓库
+        uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 检查 Secrets
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::仓库未配置 GEMINI_API_KEY，请在 Settings → Secrets and variables → Actions 中添加"
+            exit 1
+          fi
+          if [ -z "$TAVILY_API_KEY" ]; then
+            echo "::error::仓库未配置 TAVILY_API_KEY，请在 Settings → Secrets and variables → Actions 中添加"
+            exit 1
+          fi
+
+      - name: 普查并补充 data.json
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          CATEGORIES: ${{ inputs.categories }}
+          MAX_TARGETS: ${{ inputs.max_targets }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          EXTRA=""
+          if [ "$FORCE" = "true" ]; then EXTRA="--force"; fi
+          python scripts/survey_data.py --categories "$CATEGORIES" --max-targets "$MAX_TARGETS" $EXTRA
+
+      - name: 提交并推送 data.json / vendors.json
+        run: |
+          if git diff --quiet -- data.json vendors.json; then
+            echo "data.json 与 vendors.json 无变化，跳过提交"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json vendors.json
+          git commit -m "data: 全量普查补充 $(TZ=Asia/Shanghai date +%F)"
+          git push
