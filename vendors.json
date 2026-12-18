@@ -1815,7 +1815,10 @@
         "azure.microsoft.com"
       ],
       "checked": "2026-12-18",
-      "outcome": "added"
+      "outcome": "added",
+      "ids": [
+        "azure-for-students"
+      ]
     },
     {
       "c": "program",
