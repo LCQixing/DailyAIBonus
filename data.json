@@ -1,5 +1,5 @@
 {
-"updated":"2026-12-18",
+"updated":"2026-12-19",
 "items":[
 {"id":"gemini-api","c":"api","n":"Google AI Studio · Gemini API","o":"永久免费层，按模型限速","d":"免费层持续开放 Flash 系列；11 月新上线的 Gemini Hydrogen 在免费层不收费。注意：2026-04-01 起 Pro 级模型已移出免费层，免费层的数据可能被用于改进 Google 产品。","t":"forever","card":false,"cn":false,"v":"2026-11-28","u":"https://aistudio.google.com","s":"ok"},
 {"id":"openrouter","c":"api","n":"OpenRouter「:free」模型","o":"每天 50 次，充值 $10 后每天 1000 次","d":"聚合大量开源/新模型的免费版本，20 次/分钟。免费模型 ID 会过期，需要定期换。","t":"forever","card":false,"cn":false,"v":"2026-11","u":"https://openrouter.ai","s":"ok"},
@@ -15,7 +15,7 @@
 {"id":"volc","c":"api","n":"火山引擎 · 豆包","o":"每天 200 万 Token 自动刷新","d":"免费额度覆盖豆包 Seed 2.0 等模型。坑：要先在控制台手动开通对应模型，否则 Key 调不通。","t":"forever","card":false,"cn":true,"v":"2026-07","u":"https://www.volcengine.com/product/ark","s":"ok"},
 {"id":"aliyun-bailian","c":"api","n":"阿里云百炼 · 通义千问","o":"实名用户免费领 7000 万 Token","d":"阿里云新版试用中心的 AI 专属套餐，覆盖通义千问全系、代码与多模态模型。","t":"new","card":false,"cn":true,"v":"2026","u":"https://free.aliyun.com","s":"ok"},
 {"id":"siliconflow","c":"api","n":"硅基流动 SiliconFlow","o":"邀请注册送 14 元额度 + 部分免费模型","d":"国内聚合平台，部分小模型长期免费，DeepSeek 等主流模型可用赠金。","t":"new","card":false,"cn":true,"v":"2026-05","u":"https://cloud.siliconflow.cn","s":"ok"},
-{"id":"tencent-tokenhub","c":"api","n":"腾讯云 TokenHub 新用户试用包","o":"每个主账号一次性免费额度","d":"覆盖语言与视觉生成模型。活动有效期至 2026-12-31，之后是否延续以官方公告为准。","t":"trial","card":false,"cn":true,"v":"2026-12-17","u":"https://cloud.tencent.com","s":"ending","end":"2026-12-31"},
+{"id":"tencent-tokenhub","c":"api","n":"腾讯云 TokenHub 新用户试用包","o":"每个主账号一次性免费额度","d":"覆盖语言与视觉生成模型。活动有效期至 2026-12-31，之后是否延续以官方公告为准。","t":"trial","card":false,"cn":true,"v":"2026-12-19","u":"https://cloud.tencent.com","s":"ending","end":"2026-12-31"},
 {"id":"hunyuan","c":"api","n":"腾讯混元","o":"首次开通送 100 万 Token（共享消耗，有效期 1 年）","d":"腾讯云首次开通混元大模型可领 100 万 Token 免费资源包（有效期 1 年），Hunyuan-Lite 等部分轻量模型永久免费（并发 5）。无需信用卡，国内直连。","t":"forever","card":false,"cn":true,"v":"2026-12-17","u":"https://cloud.tencent.com/product/hunyuan","s":"ok"},
 {"id":"qianfan","c":"api","n":"百度千帆","o":"17 款预置模型各赠 100 万 Token，部分模型永久免费","d":"首次开通百度千帆并同意协议后，17 款预置模型（含文心、DeepSeek 等）自动获赠各 100 万 Tokens（有效期 3 个月），部分轻量模型永久免费。国内直连。","t":"new","card":false,"cn":true,"v":"2026-12-17","u":"https://qianfan.cloud.baidu.com","s":"ok"},
 {"id":"kimi","c":"api","n":"月之暗面 Kimi API","o":"新开发者 500 万 Token（待复核）","d":"长上下文模型，国内直接注册。","t":"new","card":false,"cn":true,"v":"2026-06","u":"https://platform.moonshot.cn","s":"check"},
@@ -51,7 +51,7 @@
 {"id":"devin-desktop","c":"tool","n":"Devin Desktop（原 Windsurf）","o":"无限 Tab 补全 + 少量智能体额度","d":"Windsurf 已并入 Cognition 并更名，旧域名跳转到 devin.ai。","t":"forever","card":false,"cn":false,"v":"2026-11","u":"https://devin.ai","s":"ok"},
 {"id":"zed","c":"tool","n":"Zed 编辑器","o":"编辑器免费，自带模型 Key","d":"搭配上面任意免费 API（如 Gemini、OpenRouter）即可零成本使用 AI 功能。","t":"forever","card":false,"cn":false,"v":"2026-11","u":"https://zed.dev","s":"ok"},
 {"id":"cursor","c":"tool","n":"Cursor 免费版","o":"每月 50 次慢速高级请求 + 2000 次代码补全","d":"Cursor 免费版（Hobby 档）包含每月 50 次慢速高级模型请求和 2,000 次代码补全，高级请求额度较紧。","t":"forever","card":false,"cn":false,"v":"2026-12-17","u":"https://cursor.com/pricing","s":"ok"},
-{"id":"openhands-free-credits","c":"tool","n":"OpenHands Free Credits","o":"参与 AI 模型训练可获 $100 促销额度","d":"需参与 AI 模型训练，限额 2,500 名参与者，活动持续至 2026 年 12 月 31 日。","t":"trial","card":false,"cn":false,"v":"2026-12-18","u":"https://www.openhands.dev/freetokens/terms","s":"ok"},
+{"id":"openhands-free-credits","c":"tool","n":"OpenHands Free Credits","o":"参与 AI 模型训练可获 $100 促销额度","d":"参与 AI 模型训练可获 $100 促销额度，限额 2,500 名参与者，活动持续至 2026 年 12 月 31 日。","t":"trial","card":false,"cn":false,"v":"2026-12-19","u":"https://www.openhands.dev/freetokens/terms","s":"ending","end":"2026-12-31"},
 {"id":"bolt-new","c":"tool","n":"Bolt.new 浏览器端 AI 全栈构建器","o":"免费版提供每天 30 万 Token、每月 100 万 Token 额度","d":"免费额度按日和月双重计量，先触及的上限会限制后续智能体运行，超出需升级付费版。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://bolt.new/","s":"ok"},
 {"id":"codegeex","c":"tool","n":"CodeGeeX 智谱 AI 编程助手","o":"个人版核心功能完全免费","d":"个人开发者可免费使用 IDE 插件进行代码补全、问答与解释，企业协同或高级私有化部署需走商务洽谈。","t":"forever","card":false,"cn":true,"v":"2026-12-18","u":"https://codegeex.cn/","s":"ok"},
 {"id":"continue","c":"tool","n":"Continue","o":"完全免费的开源 AI 编程助手，支持自由连接本地或云端大模型","d":"编辑器插件本身完全免费开源（MIT 协议），但调用云端大模型需自行配置 API Key 并承担相应模型费用，或搭配本地 Ollama 模型实现零成本运行。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://continue.dev/","s":"check"},
@@ -124,7 +124,9 @@
 {"id":"nvidia-inception","c":"program","n":"NVIDIA Inception 初创加速计划","o":"为 AI 初创企业提供技术支持、硬件优惠与免费云资源额度","d":"需企业注册且处于积极开发阶段。不收取任何费用或股权，提供培训、技术支持以及合作伙伴的优惠折扣。","t":"apply","card":false,"cn":false,"v":"2026-12-18","u":"https://www.nvidia.com/en-us/startups/faq","s":"ok"}
 ],
 "changes":[
+{"d":"2026-12-31","x":"OpenHands 参与 AI 模型训练送 $100 促销额度活动即将截止","k":"ending"},
 {"d":"2026-12-31","x":"腾讯云 TokenHub 新用户试用包活动截止（官方称可能延期）","k":"ending"},
+{"d":"2026-11-15","x":"Cerebras 提升 qwen-3.8-27b 免费试用速率限制至 300 RPM","k":"up"},
 {"d":"2026-11-12","x":"Google AI Studio 免费层上线 Gemini Hydrogen","k":"up"},
 {"d":"2026-08-18","x":"Oracle 开始强制执行 A1 新额度，超出 2 核 12GB 的实例被停用","k":"down"},
 {"d":"2026-07-30","x":"GitHub Models 停止服务","k":"down"},
