@@ -1,5 +1,5 @@
 {
-"updated":"2026-12-19",
+"updated":"2026-12-20",
 "items":[
 {"id":"gemini-api","c":"api","n":"Google AI Studio · Gemini API","o":"永久免费层，按模型限速","d":"免费层持续开放 Flash 系列；11 月新上线的 Gemini Hydrogen 在免费层不收费。注意：2026-04-01 起 Pro 级模型已移出免费层，免费层的数据可能被用于改进 Google 产品。","t":"forever","card":false,"cn":false,"v":"2026-11-28","u":"https://aistudio.google.com","s":"ok"},
 {"id":"openrouter","c":"api","n":"OpenRouter「:free」模型","o":"每天 50 次，充值 $10 后每天 1000 次","d":"聚合大量开源/新模型的免费版本，20 次/分钟。免费模型 ID 会过期，需要定期换。","t":"forever","card":false,"cn":false,"v":"2026-11","u":"https://openrouter.ai","s":"ok"},
@@ -22,7 +22,7 @@
 {"id":"sensenova","c":"api","n":"商汤 SenseNova Token Plan","o":"公测期全部模型免费","d":"2026 年 4 月起公测，例如 DeepSeek V4 Flash 每 5 小时 150 次。公测何时结束未知，请先确认是否仍在进行。","t":"trial","card":false,"cn":true,"v":"2026-06","u":"https://platform.sensenova.cn","s":"check"},
 {"id":"assemblyai","c":"api","n":"AssemblyAI Speech-to-Text API","o":"注册送 $50 免费测试额度","d":"可用于预录音频转录（最高约 185 小时）或流式转录，添加说话人识别等高级功能会更快消耗额度。","t":"new","card":false,"cn":false,"v":"2026-12-18","u":"https://www.assemblyai.com/","s":"ok"},
 {"id":"hyperbolic-api","c":"api","n":"Hyperbolic API","o":"注册送 $1 免费额度，支持开源大模型 API","d":"需完成手机号验证。旧端点和模型 ID 已于 2026 年 10 月更新，使用时请核对最新端点。","t":"new","card":false,"cn":false,"v":"2026-12-18","u":"https://www.hyperbolic.ai/","s":"check"},
-{"id":"jina-ai","c":"api","n":"Jina AI API","o":"每个新 API Key 赠送 1000 万免费 Token","d":"免费 Token 适用于 Embeddings、Reranker、Reader 等多款模型，免绑卡。","t":"new","card":false,"cn":false,"v":"2026-12-18","u":"https://jina.ai/","s":"check"},
+{"id":"jina-ai","c":"api","n":"Jina AI API","o":"每个新 API Key 赠送 1000 万免费 Token","d":"免费 Token 适用于 Embeddings、Reranker、Reader 等多款模型，免绑卡，非商业用途共享。","t":"new","card":false,"cn":false,"v":"2026-12-20","u":"https://jina.ai/","s":"ok"},
 {"id":"nebius-ai-studio","c":"api","n":"Nebius AI Studio","o":"新用户注册送约 $1 试用额度，支持各类开源模型","d":"支持 Llama、DeepSeek、Qwen 等开源模型，免绑卡即可开始测试。","t":"new","card":false,"cn":false,"v":"2026-12-18","u":"https://nebius.com/","s":"check"},
 {"id":"fal-ai-startup-grant","c":"api","n":"fal.ai Startup Program & Builder Grant","o":"符合条件的团队可申请 $1,000 至 $5,000 额度","d":"仅限符合条件的欧洲和亚洲团队申请，需通过审批；另有针对引导期生成媒体应用的 $25 到 $250 开发者补助。","t":"apply","card":false,"cn":false,"v":"2026-12-18","u":"https://fal.ai/","s":"check"},
 {"id":"huawei-pangu-api","c":"api","n":"华为云 盘古大模型 API 试用","o":"通过沃土计划提供 100 万 tokens 免费试用","d":"参与开发者社区活动可兑换额外额度，具体活动及可用模型以华为云官方为准。","t":"trial","card":false,"cn":true,"v":"2026-12-18","u":"https://www.huaweicloud.com/guide/category-6c5aed329272318b013575e7bc47480d7f2eaf98d21f48315ee4834db2909de7","s":"check"},
@@ -57,7 +57,7 @@
 {"id":"continue","c":"tool","n":"Continue","o":"完全免费的开源 AI 编程助手，支持自由连接本地或云端大模型","d":"编辑器插件本身完全免费开源（MIT 协议），但调用云端大模型需自行配置 API Key 并承担相应模型费用，或搭配本地 Ollama 模型实现零成本运行。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://continue.dev/","s":"check"},
 {"id":"github-copilot-free","c":"tool","n":"GitHub Copilot Free","o":"每月 2,000 次代码补全，含有限的聊天与智能体额度","d":"仅限自动模型选择，云端智能体功能不包含在免费版内，聊天和代理使用会消耗小额 AI 额度。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://github.com/features/copilot","s":"check"},
 {"id":"goose","c":"tool","n":"Goose","o":"完全免费的开源桌面端与 CLI AI 智能体，支持自由接入各大模型","d":"Goose 软件本身完全免费（Apache-2.0 协议），用户需自备模型 API Key 或搭配本地 Ollama 模型使用。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://block.github.io/goose/","s":"check"},
-{"id":"jetbrains-ai-free","c":"tool","n":"JetBrains AI Free","o":"无限基础代码补全，每 30 天赠送 3 个 AI 额度及上下文聊天","d":"免费层额度有限，高级功能与更多 credits 需升级至付费 Pro 版或通过特定套餐组合获取。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://www.jetbrains.com/ai/","s":"check"},
+{"id":"jetbrains-ai-free","c":"tool","n":"JetBrains AI Free","o":"无限基础代码补全，每 30 天赠送 3 个 AI 额度及上下文聊天","d":"JetBrains AI 免费层提供无限代码补全以及每 30 天 3 个 AI 额度（Credits），需要商业版 JetBrains IDE 许可证。","t":"forever","card":false,"cn":false,"v":"2026-12-20","u":"https://www.jetbrains.com/ai/","s":"ok"},
 {"id":"kilo-code","c":"tool","n":"Kilo Code","o":"开源代码助手，提供免费 Auto Free 路由等免费模型调用","d":"扩展与CLI工具本身开源免费，但高级 AI 模型需自带 Key 或购买额度；免费模型每 IP 每小时限 200 次请求。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://kilo.ai/","s":"check"},
 {"id":"lovable-free","c":"tool","n":"Lovable 免费版","o":"每天 5 个构建额度（月上限 30 个）及云资源额度","d":"免费版每月限 30 个构建额度，无法导出完整代码或自定义域名，应用带有 Lovable 徽标。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://lovable.dev/","s":"check"},
 {"id":"muse-ai","c":"tool","n":"Meta Muse 个人智能体","o":"个人智能体应用与 Meta AI 基础功能免费","d":"仅限个人智能体及基础 AI 功能免费，终端编码智能体 Muse Code 没有公开免费层。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://muse.ai/","s":"check"},
@@ -106,7 +106,7 @@
 {"id":"opendomains","c":"domain","n":"Open Domains","o":"is-cool.dev、is-not-a.dev 等子域名","d":"通过 GitHub 申请，支持 A/AAAA/CNAME/MX/NS/TXT 记录。","t":"apply","card":false,"cn":false,"v":"2026","u":"https://github.com/open-domains/register","s":"ok"},
 {"id":"jsorg","c":"domain","n":"js.org","o":"JavaScript 项目专用免费子域名","d":"面向 JS 开源项目，通过 GitHub 申请。","t":"apply","card":false,"cn":false,"v":"2026","u":"https://js.org","s":"ok"},
 {"id":"digitalplat-freedomain","c":"domain","n":"DigitalPlat FreeDomain","o":"免费提供 .dpdns.org、.us.kg 等后缀子域名","d":"每个账号默认一个域名以防滥用，共享域名可能被原属有人回收。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://digitalplat.org/","s":"check"},
-{"id":"isroot-in","c":"domain","n":"isroot.in 免费子域名","o":"免费提供 yourname.isroot.in 子域名","d":"支持 A、CNAME、MX 记录，有效期 1 年需按要求续期。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://isroot.in/","s":"check"},
+{"id":"isroot-in","c":"domain","n":"isroot.in 免费子域名","o":"免费提供 yourname.isroot.in 子域名","d":"支持 A、CNAME、MX 记录，有效期 1 年需按要求续期。","t":"forever","card":false,"cn":false,"v":"2026-12-20","u":"https://isroot.in/","s":"ok"},
 {"id":"pp-ua","c":"domain","n":"PP.UA 免费域名","o":"非营利及个人用途免费二级域名","d":"主要面向非商业实体和个人项目，需每年进行续期和激活。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://nic.ua/en/domains/.pp.ua","s":"check"},
 {"id":"dnshe","c":"domain","n":"DNSHE 免费子域名","o":"提供 us.ci、cc.cd、de5.net 等免费子域名与企业级 Anycast DNS","d":"支持 A、CNAME、TXT 等多种完整记录，每 180 天需手动免费续期一次。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://my.dnshe.com","s":"ok"},
 {"id":"duckdns","c":"domain","n":"DuckDNS","o":"免费提供 duckdns.org 动态 DNS 子域名","d":"可通过简单 HTTPS 请求与 Token 自动更新公网 IP，适合内网穿透与个人服务器。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://www.duckdns.org","s":"ok"},
@@ -126,6 +126,8 @@
 "changes":[
 {"d":"2026-12-31","x":"OpenHands 参与 AI 模型训练送 $100 促销额度活动即将截止","k":"ending"},
 {"d":"2026-12-31","x":"腾讯云 TokenHub 新用户试用包活动截止（官方称可能延期）","k":"ending"},
+{"d":"2026-12-19","x":"Google AI Studio 允许符合条件的账户在 Cloud Run 上免费发布最多 10 个实时应用","k":"up"},
+{"d":"2026-12-15","x":"Meta 在印度 iOS 推出 Muse AI 代理，提供专属 WhatsApp VM 及免费层","k":"up"},
 {"d":"2026-11-15","x":"Cerebras 提升 qwen-3.8-27b 免费试用速率限制至 300 RPM","k":"up"},
 {"d":"2026-11-12","x":"Google AI Studio 免费层上线 Gemini Hydrogen","k":"up"},
 {"d":"2026-08-18","x":"Oracle 开始强制执行 A1 新额度，超出 2 核 12GB 的实例被停用","k":"down"},
