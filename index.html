@@ -24,6 +24,9 @@ button,input{font:inherit;color:inherit}
 header{padding:44px 0 28px}
 header h1{font-size:clamp(32px,5.2vw,52px);font-weight:800;max-width:15em}
 header p{color:var(--mut);margin:12px 0 0;max-width:42em}
+.lang{display:flex;gap:8px;justify-content:flex-end;margin-bottom:18px}
+.lang button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px}
+.lang button[aria-pressed=true]{background:var(--ink);color:#0b1433;font-weight:600}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:28px}
 .stat b{display:block;font:800 clamp(30px,4vw,44px)/1 "Red Hat Display",sans-serif}
 .stat span{color:var(--mut);font-size:14px}
@@ -33,8 +36,9 @@ header p{color:var(--mut);margin:12px 0 0;max-width:42em}
 .leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--k)}
 </style>
 <header class="w">
-<h1>AI 与云服务免费福利追踪</h1>
-<p>免费 Token、大模型 API、AI 编程工具、云服务器、网站托管与域名，一页看全。每条都标注核实日期和官方入口，额度一旦变动就会更新。<span id="upd"></span></p>
+<div class="lang"><button type="button" data-lang="zh">中文</button><button type="button" data-lang="en">EN</button></div>
+<h1 id="h1">AI 与云服务免费福利追踪</h1>
+<p><span id="intro">免费 Token、大模型 API、AI 编程工具、云服务器、网站托管与域名，一页看全。每条都标注核实日期和官方入口，额度一旦变动就会更新。</span><span id="upd"></span></p>
 <div class="stats" id="stats"></div>
 <div class="band" id="band" aria-hidden="true"></div>
 <div class="leg" id="leg"></div>
@@ -76,7 +80,7 @@ main{padding:28px 0 20px}
 .empty{color:var(--mut);padding:40px 0;text-align:center}
 </style>
 <main class="w">
-<div class="grid" id="grid"><p class="empty">正在加载福利数据…</p></div>
+<div class="grid" id="grid"><p class="empty" id="loading">正在加载福利数据…</p></div>
 </main>
 
 <style>
@@ -88,8 +92,8 @@ main{padding:28px 0 20px}
 .tl time{font-weight:600;font-variant-numeric:tabular-nums}
 </style>
 <section class="w chg">
-<h2>近期额度变动</h2>
-<p class="s">红色是缩水或下线，黄色是即将截止，青色是新增或加量，紫色是迁移调整。</p>
+<h2 id="chgTitle">近期额度变动</h2>
+<p class="s" id="chgSub">红色是缩水或下线，黄色是即将截止，青色是新增或加量，紫色是迁移调整。</p>
 <ol class="tl" id="tl"></ol>
 </section>
 
@@ -98,14 +102,20 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:26px 0 44px;colo
 footer p{margin:0 0 8px;max-width:60em}
 </style>
 <footer class="w">
-<p>数据来自各平台官网、官方文档与公开评测，每条注明最近核实时间。“待复核”表示信息来自第三方、尚未在官网确认。免费额度随时可能调整，领取和绑卡前请以官方页面为准。</p>
-<p>免费层常见代价：限速、每日上限、模型下线、请求可能被用于训练、闲置资源被回收。生产业务请准备备用方案。</p>
+<p id="foot1">数据来自各平台官网、官方文档与公开评测，每条注明最近核实时间。“待复核”表示信息来自第三方、尚未在官网确认。免费额度随时可能调整，领取和绑卡前请以官方页面为准。</p>
+<p id="foot2">免费层常见代价：限速、每日上限、模型下线、请求可能被用于训练、闲置资源被回收。生产业务请准备备用方案。</p>
 </footer>
 
 <script>
 {
-const CATS={api:"免费 Token / 大模型 API",tool:"AI 编程工具",vps:"云服务器",host:"网站托管",domain:"免费域名",program:"扶持计划"};
-const TYPE={forever:"永久免费",new:"新用户赠送",trial:"限时活动",apply:"申请制"};
+const I18N={
+zh:{htmlLang:"zh-CN",title:"AI 与云服务免费福利追踪",h1:"AI 与云服务免费福利追踪",intro:"免费 Token、大模型 API、AI 编程工具、云服务器、网站托管与域名，一页看全。每条都标注核实日期和官方入口，额度一旦变动就会更新。",upd:d=>" 数据更新于 "+d+"。",stats:["项在列福利","项永久免费","项无需信用卡","项国内可直连"],all:"全部",togs:["只看永久免费","无需信用卡","国内可直连"],search:"搜索：Gemini、服务器、域名、国内…",searchLabel:"搜索福利",count:(a,b)=>`显示 ${a} / ${b} 项`,empty:"没有符合条件的福利，试试放宽筛选。",loading:"正在加载福利数据…",loadFail:"数据加载失败，请刷新页面重试。",nocard:"无需信用卡",card:"需绑卡",cn:"国内直连",check:"待复核",ended:"已截止",ends:d=>"截止 "+d,verified:v=>"核实于 "+v,official:"官方入口",chgTitle:"近期额度变动",chgSub:"红色是缩水或下线，黄色是即将截止，青色是新增或加量，紫色是迁移调整。",foot1:"数据来自各平台官网、官方文档与公开评测，每条注明最近核实时间。“待复核”表示信息来自第三方、尚未在官网确认。免费额度随时可能调整，领取和绑卡前请以官方页面为准。",foot2:"免费层常见代价：限速、每日上限、模型下线、请求可能被用于训练、闲置资源被回收。生产业务请准备备用方案。",cats:{api:"免费 Token / 大模型 API",tool:"AI 编程工具",vps:"云服务器",host:"网站托管",domain:"免费域名",program:"扶持计划"},type:{forever:"永久免费",new:"新用户赠送",trial:"限时活动",apply:"申请制"},file:"data.json"},
+en:{htmlLang:"en",title:"Free AI & Cloud Tiers Tracker",h1:"Free AI & Cloud Tiers Tracker",intro:"Free tokens, LLM APIs, AI coding tools, cloud servers, hosting, and domains — all on one page. Every listing shows its last-verified date and official link, and quota changes are tracked as they happen.",upd:d=>" Data updated "+d+".",stats:["listings tracked","permanently free","no credit card","accessible from mainland China"],all:"All",togs:["Permanently free only","No credit card","Accessible from mainland China"],search:"Search: Gemini, servers, domains…",searchLabel:"Search listings",count:(a,b)=>`Showing ${a} / ${b}`,empty:"No listings match. Try loosening the filters.",loading:"Loading listings…",loadFail:"Failed to load data. Please refresh.",nocard:"No credit card",card:"Card required",cn:"Mainland China OK",check:"Unverified",ended:"Ended",ends:d=>"Ends "+d,verified:v=>"Verified "+v,official:"Official site",chgTitle:"Recent quota changes",chgSub:"Red: cut or discontinued. Yellow: ending soon. Teal: new or increased. Purple: migrated or adjusted.",foot1:"Data comes from official sites, official docs, and public reviews, with a last-verified date on every listing. “Unverified” means the information came from a third party and has not been confirmed on the official site. Free quotas can change at any time — always check the official page before signing up or adding a card.",foot2:"Common free-tier trade-offs: rate limits, daily caps, model retirements, requests possibly used for training, and idle resources being reclaimed. Keep a fallback ready for production use.",cats:{api:"Free tokens / LLM APIs",tool:"AI coding tools",vps:"Cloud servers",host:"Hosting",domain:"Free domains",program:"Programs & credits"},type:{forever:"Permanently free",new:"Signup bonus",trial:"Limited-time",apply:"Application"},file:"data.en.json"}
+};
+let lang=new URLSearchParams(location.search).get("lang");
+if(lang!=="en"&&lang!=="zh"){try{lang=localStorage.getItem("freebie-lang")}catch(e){}}
+if(lang!=="en"&&lang!=="zh")lang=(navigator.language||"").toLowerCase().startsWith("en")?"en":"zh";
+let L=I18N[lang];
 const KC={down:"var(--domain)",ending:"var(--vps)",up:"var(--api)",move:"var(--tool)"};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -119,30 +129,30 @@ function save(){try{localStorage.setItem("freebie-filter",JSON.stringify({c:st.c
 
 function head(){
   const it=DATA.items,n=it.length;
-  $("upd").textContent=" 数据更新于 "+DATA.updated+"。";
-  const stats=[[n,"项在列福利"],[it.filter(x=>x.t==="forever").length,"项永久免费"],[it.filter(x=>x.card===false).length,"项无需信用卡"],[it.filter(x=>x.cn).length,"项国内可直连"]];
+  $("upd").textContent=L.upd(DATA.updated);
+  const stats=[[n,L.stats[0]],[it.filter(x=>x.t==="forever").length,L.stats[1]],[it.filter(x=>x.card===false).length,L.stats[2]],[it.filter(x=>x.cn).length,L.stats[3]]];
   $("stats").innerHTML=stats.map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
-  const by=Object.keys(CATS).map(k=>[k,it.filter(x=>x.c===k).length]);
+  const by=Object.keys(L.cats).map(k=>[k,it.filter(x=>x.c===k).length]);
   $("band").innerHTML=by.map(([k,c])=>`<i style="width:${c/n*100}%;background:var(--${k})"></i>`).join("");
-  $("leg").innerHTML=by.map(([k,c])=>`<span style="--k:var(--${k})">${CATS[k]} ${c}</span>`).join("");
-  $("cats").innerHTML=[["all","全部"],...Object.entries(CATS)].map(([k,l])=>`<button class="chip" data-c="${k}" style="${k==="all"?"":"--k:var(--"+k+")"}" aria-pressed="${st.c===k}">${l}</button>`).join("");
-  $("togs").innerHTML=[["forever","只看永久免费"],["nocard","无需信用卡"],["cn","国内可直连"]].map(([k,l])=>`<button class="chip tog" data-t="${k}" aria-pressed="${st[k]}">${l}</button>`).join("");
+  $("leg").innerHTML=by.map(([k,c])=>`<span style="--k:var(--${k})">${L.cats[k]} ${c}</span>`).join("");
+  $("cats").innerHTML=[["all",L.all],...Object.entries(L.cats)].map(([k,l])=>`<button class="chip" data-c="${k}" style="${k==="all"?"":"--k:var(--"+k+")"}" aria-pressed="${st.c===k}">${l}</button>`).join("");
+  $("togs").innerHTML=[["forever",L.togs[0]],["nocard",L.togs[1]],["cn",L.togs[2]]].map(([k,l])=>`<button class="chip tog" data-t="${k}" aria-pressed="${st[k]}">${l}</button>`).join("");
   $("tl").innerHTML=DATA.changes.map(c=>`<li style="--k:${KC[c.k]||"var(--line)"}"><time>${esc(c.d)}</time><span>${esc(c.x)}</span></li>`).join("");
 }
 
 function render(){
   const q=st.q.trim().toLowerCase(),t=today();
-  const list=DATA.items.filter(x=>(st.c==="all"||x.c===st.c)&&(!st.forever||x.t==="forever")&&(!st.nocard||x.card===false)&&(!st.cn||x.cn)&&(!q||[x.n,x.o,x.d,CATS[x.c]].join(" ").toLowerCase().includes(q)));
-  $("cnt").textContent=`显示 ${list.length} / ${DATA.items.length} 项`;
-  if(!list.length){$("grid").innerHTML='<p class="empty">没有符合条件的福利，试试放宽筛选。</p>';return}
+  const list=DATA.items.filter(x=>(st.c==="all"||x.c===st.c)&&(!st.forever||x.t==="forever")&&(!st.nocard||x.card===false)&&(!st.cn||x.cn)&&(!q||[x.n,x.o,x.d,L.cats[x.c]].join(" ").toLowerCase().includes(q)));
+  $("cnt").textContent=L.count(list.length,DATA.items.length);
+  if(!list.length){$("grid").innerHTML='<p class="empty">'+L.empty+'</p>';return}
   $("grid").innerHTML=list.map(x=>{
-    const tags=[`<span class="tag${x.t==="forever"?" hot":""}">${TYPE[x.t]||esc(x.t)}</span>`];
-    if(x.card===false)tags.push('<span class="tag">无需信用卡</span>');
-    if(x.card===true)tags.push('<span class="tag">需绑卡</span>');
-    if(x.cn)tags.push('<span class="tag">国内直连</span>');
-    if(x.s==="check")tags.push('<span class="tag warn">待复核</span>');
-    if(x.end)tags.push(`<span class="tag warn">${x.end<t?"已截止":"截止 "+esc(x.end)}</span>`);
-    return `<article class="card" style="--k:var(--${esc(x.c)})"><span class="cat">${CATS[x.c]||""}</span><h3>${esc(x.n)}</h3><div class="o">${esc(x.o)}</div><p class="d">${esc(x.d)}</p><div class="tags">${tags.join("")}</div><div class="foot"><span>核实于 ${esc(x.v)}</span><a class="go" href="${esc(safeUrl(x.u))}" target="_blank" rel="noopener">官方入口</a></div></article>`;
+    const tags=[`<span class="tag${x.t==="forever"?" hot":""}">${L.type[x.t]||esc(x.t)}</span>`];
+    if(x.card===false)tags.push('<span class="tag">'+L.nocard+'</span>');
+    if(x.card===true)tags.push('<span class="tag">'+L.card+'</span>');
+    if(x.cn)tags.push('<span class="tag">'+L.cn+'</span>');
+    if(x.s==="check")tags.push('<span class="tag warn">'+L.check+'</span>');
+    if(x.end)tags.push(`<span class="tag warn">${x.end<t?L.ended:L.ends(esc(x.end))}</span>`);
+    return `<article class="card" style="--k:var(--${esc(x.c)})"><span class="cat">${L.cats[x.c]||""}</span><h3>${esc(x.n)}</h3><div class="o">${esc(x.o)}</div><p class="d">${esc(x.d)}</p><div class="tags">${tags.join("")}</div><div class="foot"><span>${L.verified(esc(x.v))}</span><a class="go" href="${esc(safeUrl(x.u))}" target="_blank" rel="noopener">${L.official}</a></div></article>`;
   }).join("");
 }
 
@@ -150,7 +160,22 @@ $("cats").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!
 $("togs").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;const k=b.dataset.t;st[k]=!st[k];b.setAttribute("aria-pressed",st[k]);save();render()});
 $("q").addEventListener("input",e=>{st.q=e.target.value;render()});
 
-fetch("data.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{DATA=d;DATA.items.sort((a,b)=>(a.t==="forever"?0:1)-(b.t==="forever"?0:1));head();render()}).catch(()=>{$("grid").innerHTML='<p class="empty">数据加载失败，请刷新页面重试。</p>'});
+function applyLang(){
+  L=I18N[lang];
+  document.documentElement.lang=L.htmlLang;document.title=L.title;
+  $("h1").textContent=L.h1;$("intro").textContent=L.intro;
+  $("q").placeholder=L.search;$("q").setAttribute("aria-label",L.searchLabel);
+  $("chgTitle").textContent=L.chgTitle;$("chgSub").textContent=L.chgSub;
+  $("foot1").textContent=L.foot1;$("foot2").textContent=L.foot2;
+  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
+}
+function load(){
+  applyLang();
+  $("grid").innerHTML='<p class="empty">'+L.loading+'</p>';
+  fetch(L.file,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{DATA=d;DATA.items.sort((a,b)=>(a.t==="forever"?0:1)-(b.t==="forever"?0:1));head();render()}).catch(()=>{$("grid").innerHTML='<p class="empty">'+L.loadFail+'</p>'});
+}
+document.querySelector(".lang").addEventListener("click",e=>{const b=e.target.closest("[data-lang]");if(!b||b.dataset.lang===lang)return;lang=b.dataset.lang;try{localStorage.setItem("freebie-lang",lang)}catch(err){}const u=new URL(location.href);u.searchParams.set("lang",lang);history.replaceState(null,"",u);load()});
+load();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
