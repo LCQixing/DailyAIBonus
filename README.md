@@ -2,6 +2,8 @@
 
 [中文](#中文) · [English](#english)
 
+![DailyAIBonus website screenshot](screenshot.png)
+
 ## 中文
 
 AI 与云服务免费福利追踪站：免费 Token、大模型 API、AI 编程工具、云服务器、网站托管与免费域名，一页看全。
