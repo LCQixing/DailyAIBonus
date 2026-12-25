@@ -1,5 +1,5 @@
 {
-"updated":"2026-12-24",
+"updated":"2026-12-25",
 "items":[
 {"id":"gemini-api","c":"api","n":"Google AI Studio · Gemini API","o":"永久免费层，按模型限速","d":"免费层持续开放 Flash 系列；11 月新上线的 Gemini Hydrogen 在免费层不收费。注意：2026-04-01 起 Pro 级模型已移出免费层，免费层的数据可能被用于改进 Google 产品。","t":"forever","card":false,"cn":false,"v":"2026-11-28","u":"https://aistudio.google.com","s":"ok"},
 {"id":"openrouter","c":"api","n":"OpenRouter「:free」模型","o":"每天 50 次，充值 $10 后每天 1000 次","d":"聚合大量开源/新模型的免费版本，20 次/分钟。免费模型 ID 会过期，需要定期换。","t":"forever","card":false,"cn":false,"v":"2026-11","u":"https://openrouter.ai","s":"ok"},
@@ -8,7 +8,7 @@
 {"id":"cf-ai","c":"api","n":"Cloudflare Workers AI","o":"每天 10,000 Neurons","d":"跑在 Cloudflare 边缘网络上的开源模型推理，可直接配合 Workers 使用。","t":"forever","card":false,"cn":false,"v":"2026-11","u":"https://developers.cloudflare.com/workers-ai/","s":"ok"},
 {"id":"nvidia","c":"api","n":"NVIDIA build (NIM)","o":"免费 API Key 调用托管模型","d":"build.nvidia.com 提供大量开源模型的免费试用 API，无需信用卡。","t":"forever","card":false,"cn":false,"v":"2026-09","u":"https://build.nvidia.com","s":"ok"},
 {"id":"mistral","c":"api","n":"Mistral","o":"免费实验层","d":"La Plateforme 的实验计划可免费调用，无需信用卡，限速较低。","t":"forever","card":false,"cn":false,"v":"2026-09","u":"https://console.mistral.ai","s":"ok"},
-{"id":"xai","c":"api","n":"xAI Grok API","o":"注册送 $25，同意数据共享每月再送 $150","d":"数据共享计划意味着你的请求可能被用于训练，敏感业务慎用。","t":"new","card":null,"cn":false,"v":"2026-05","u":"https://console.x.ai","s":"check"},
+{"id":"xai","c":"api","n":"xAI Grok API · Grok for Builders","o":"API 无公开免费层；Builders 申请通过后提供 Ultra 订阅","d":"Grok API 为预付费计费，旧的注册赠金与数据共享月赠额度已不在官方文档中。Grok for Builders 面向开发者与开源维护者，滚动审核，通过后提供 Ultra 订阅、新功能提前体验与团队直连反馈。","t":"apply","card":null,"cn":false,"v":"2026-12-25","u":"https://grok.com/builders","s":"ok"},
 {"id":"deepseek","c":"api","n":"DeepSeek 开放平台","o":"注册送约 500 万 Token","d":"付费价格也是业内低价档，国内可直连。","t":"new","card":false,"cn":true,"v":"2026-05","u":"https://platform.deepseek.com","s":"ok"},
 {"id":"novita","c":"api","n":"Novita AI","o":"邀请双方各得 $10，最高 $500","d":"没有永久免费层，额度来自推荐计划，覆盖其全部 Serverless 模型目录。","t":"apply","card":null,"cn":false,"v":"2026","u":"https://novita.ai","s":"ok"},
 {"id":"zhipu","c":"api","n":"智谱 BigModel · GLM-4.7-Flash","o":"Flash 模型永久免费调用","d":"GLM-4.7-Flash 免费（限 1 并发），已替代 2026-01-30 下线的 GLM-4.5-Flash。新用户另有注册赠送额度。","t":"forever","card":false,"cn":true,"v":"2026-07","u":"https://bigmodel.cn","s":"ok"},
@@ -32,7 +32,6 @@
 {"id":"anthropic-claude-api","c":"api","n":"Anthropic Claude API 试用额度","o":"新 API 账户送约 $5 免费测试额度","d":"免信用卡，适用于所有 Claude 模型，用完即转为预付费。","t":"new","card":false,"cn":false,"v":"2026-12-18","u":"https://platform.claude.com","s":"ok"},
 {"id":"cohere","c":"api","n":"Cohere 免费 Trial API Key","o":"每月 1,000 次免费 API 调用","d":"支持所有模型，聊天限 20 RPM，重排限 10 RPM，仅限评估和非商业用途。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://dashboard.cohere.com/api-keys","s":"ok"},
 {"id":"elevenlabs-api","c":"api","n":"ElevenLabs API 免费层","o":"每月 10,000 免费额度","d":"免费计划不包含商业许可与语音克隆功能，额度每月不累计。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://elevenlabs.io/pricing","s":"ok"},
-{"id":"github-models","c":"api","n":"GitHub Models 免费推理","o":"免费调用多种大模型，每日限额 50-150 次请求","d":"需要 GitHub 账号，限速较为严格，主要用于开发、原型验证和探索。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://github.com/marketplace/models","s":"ok"},
 {"id":"ovh-ai-endpoints","c":"api","n":"OVHcloud AI Endpoints 免费层","o":"匿名免注册每 IP 每模型 2 次/分钟免费调用","d":"提供 EU 托管的开源大模型 serverless API，免卡、免手机验证，限速较低。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://www.ovhcloud.com/en/public-cloud/ai-endpoints/","s":"ok"},
 {"id":"pollinations-ai","c":"api","n":"Pollinations.AI API","o":"提供 7 个免费开源模型，可通过完成面板任务赚取 Quest Pollen 或免绑卡基础层调用","d":"部分模型需要通过完成平台任务获取免费 Pollen 额度，无信用卡要求。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://pollinations.ai/","s":"ok"},
 {"id":"replicate-api","c":"api","n":"Replicate 免费试用额度","o":"新用户注册送一次性 $5 免费额度（30天有效）","d":"仅限新用户一次性赠送，30天内有效，用完后按秒计费。","t":"new","card":false,"cn":false,"v":"2026-12-18","u":"https://replicate.com/","s":"ok"},
@@ -124,8 +123,6 @@
 {"id":"nvidia-inception","c":"program","n":"NVIDIA Inception 初创加速计划","o":"为 AI 初创企业提供技术支持、硬件优惠与免费云资源额度","d":"需企业注册且处于积极开发阶段。不收取任何费用或股权，提供培训、技术支持以及合作伙伴的优惠折扣。","t":"apply","card":false,"cn":false,"v":"2026-12-18","u":"https://www.nvidia.com/en-us/startups/faq","s":"ok"}
 ],
 "changes":[
-{"d":"2026-12-31","x":"OpenHands 参与模型训练送 $100 额度活动即将截止","k":"ending"},
-{"d":"2026-12-31","x":"腾讯云 TokenHub 新用户试用包活动即将截止","k":"ending"},
 {"d":"2026-12-31","x":"OpenHands 参与 AI 模型训练送 $100 促销额度活动即将截止","k":"ending"},
 {"d":"2026-12-31","x":"腾讯云 TokenHub 新用户试用包活动截止（官方称可能延期）","k":"ending"},
 {"d":"2026-12-19","x":"Google AI Studio 允许符合条件的账户在 Cloud Run 上免费发布最多 10 个实时应用","k":"up"},

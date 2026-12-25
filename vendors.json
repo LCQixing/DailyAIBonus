@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18",
+  "updated": "2026-12-25",
   "note": "目标厂商覆盖清单：names 为条目名称匹配关键字（仅同分类），ids 为已收录条目 id；脚本据此判断缺口。queries 用于普查与每日缺口发现。",
   "targets": [
     {
@@ -430,10 +430,10 @@
         "GitHub Models"
       ],
       "queries": [
-        "GitHub Models free rate limits 2026"
+        "GitHub Models retired July 30 2026"
       ],
-      "checked": "2026-12-18",
-      "outcome": "added"
+      "checked": "2026-12-25",
+      "outcome": "none"
     },
     {
       "c": "api",
