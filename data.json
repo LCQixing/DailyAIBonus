@@ -1,5 +1,5 @@
 {
-"updated":"2026-12-25",
+"updated":"2026-12-26",
 "items":[
 {"id":"gemini-api","c":"api","n":"Google AI Studio · Gemini API","o":"永久免费层，按模型限速","d":"免费层持续开放 Flash 系列；11 月新上线的 Gemini Hydrogen 在免费层不收费。注意：2026-04-01 起 Pro 级模型已移出免费层，免费层的数据可能被用于改进 Google 产品。","t":"forever","card":false,"cn":false,"v":"2026-11-28","u":"https://aistudio.google.com","s":"ok"},
 {"id":"openrouter","c":"api","n":"OpenRouter「:free」模型","o":"每天 50 次，充值 $10 后每天 1000 次","d":"聚合大量开源/新模型的免费版本，20 次/分钟。免费模型 ID 会过期，需要定期换。","t":"forever","card":false,"cn":false,"v":"2026-11","u":"https://openrouter.ai","s":"ok"},
@@ -19,7 +19,7 @@
 {"id":"hunyuan","c":"api","n":"腾讯混元","o":"首次开通送 100 万 Token（共享消耗，有效期 1 年）","d":"腾讯云首次开通混元大模型可领 100 万 Token 免费资源包（有效期 1 年），Hunyuan-Lite 等部分轻量模型永久免费（并发 5）。无需信用卡，国内直连。","t":"forever","card":false,"cn":true,"v":"2026-12-17","u":"https://cloud.tencent.com/product/hunyuan","s":"ok"},
 {"id":"qianfan","c":"api","n":"百度千帆","o":"17 款预置模型各赠 100 万 Token，部分模型永久免费","d":"首次开通百度千帆并同意协议后，17 款预置模型（含文心、DeepSeek 等）自动获赠各 100 万 Tokens（有效期 3 个月），部分轻量模型永久免费。国内直连。","t":"new","card":false,"cn":true,"v":"2026-12-17","u":"https://qianfan.cloud.baidu.com","s":"ok"},
 {"id":"kimi","c":"api","n":"月之暗面 Kimi API","o":"新开发者 500 万 Token（待复核）","d":"长上下文模型，国内直接注册。","t":"new","card":false,"cn":true,"v":"2026-06","u":"https://platform.moonshot.cn","s":"check"},
-{"id":"sensenova","c":"api","n":"商汤 SenseNova Token Plan","o":"公测期全部模型免费","d":"2026 年 4 月起公测，例如 DeepSeek V4 Flash 每 5 小时 150 次。公测何时结束未知，请先确认是否仍在进行。","t":"trial","card":false,"cn":true,"v":"2026-06","u":"https://platform.sensenova.cn","s":"check"},
+{"id":"sensenova","c":"api","n":"商汤 SenseNova Token Plan","o":"公测期全部模型免费","d":"2026 年 4 月起公测，例如 DeepSeek V4 Flash 每 5 小时 150 次。公测何时结束未知，请先确认是否仍在进行。","t":"trial","card":false,"cn":true,"v":"2026-12-26","u":"https://platform.sensenova.cn","s":"ok"},
 {"id":"assemblyai","c":"api","n":"AssemblyAI Speech-to-Text API","o":"注册送 $50 免费测试额度","d":"可用于预录音频转录（最高约 185 小时）或流式转录，添加说话人识别等高级功能会更快消耗额度。","t":"new","card":false,"cn":false,"v":"2026-12-18","u":"https://www.assemblyai.com/","s":"ok"},
 {"id":"hyperbolic-api","c":"api","n":"Hyperbolic API","o":"注册送 $1 免费额度，支持开源大模型 API","d":"需完成手机号验证。旧端点和模型 ID 已于 2026 年 10 月更新，使用时请核对最新端点。","t":"new","card":false,"cn":false,"v":"2026-12-18","u":"https://www.hyperbolic.ai/","s":"check"},
 {"id":"jina-ai","c":"api","n":"Jina AI API","o":"每个新 API Key 赠送 1000 万免费 Token","d":"免费 Token 适用于 Embeddings、Reranker、Reader 等多款模型，免绑卡，非商业用途共享。","t":"new","card":false,"cn":false,"v":"2026-12-20","u":"https://jina.ai/","s":"ok"},
@@ -54,7 +54,7 @@
 {"id":"bolt-new","c":"tool","n":"Bolt.new 浏览器端 AI 全栈构建器","o":"免费版提供每天 30 万 Token、每月 100 万 Token 额度","d":"免费额度按日和月双重计量，先触及的上限会限制后续智能体运行，超出需升级付费版。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://bolt.new/","s":"ok"},
 {"id":"codegeex","c":"tool","n":"CodeGeeX 智谱 AI 编程助手","o":"个人版核心功能完全免费","d":"个人开发者可免费使用 IDE 插件进行代码补全、问答与解释，企业协同或高级私有化部署需走商务洽谈。","t":"forever","card":false,"cn":true,"v":"2026-12-18","u":"https://codegeex.cn/","s":"ok"},
 {"id":"continue","c":"tool","n":"Continue","o":"完全免费的开源 AI 编程助手，支持自由连接本地或云端大模型","d":"编辑器插件本身完全免费开源（MIT 协议），但调用云端大模型需自行配置 API Key 并承担相应模型费用，或搭配本地 Ollama 模型实现零成本运行。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://continue.dev/","s":"check"},
-{"id":"github-copilot-free","c":"tool","n":"GitHub Copilot Free","o":"每月 2,000 次代码补全，含有限的聊天与智能体额度","d":"仅限自动模型选择，云端智能体功能不包含在免费版内，聊天和代理使用会消耗小额 AI 额度。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://github.com/features/copilot","s":"check"},
+{"id":"github-copilot-free","c":"tool","n":"GitHub Copilot Free","o":"每月 2,000 次代码补全，含有限的聊天与智能体额度","d":"仅限自动模型选择，云端智能体功能不包含在免费版内，聊天和代理使用会消耗小额 AI 额度。","t":"forever","card":false,"cn":false,"v":"2026-12-26","u":"https://github.com/features/copilot","s":"ok"},
 {"id":"goose","c":"tool","n":"Goose","o":"完全免费的开源桌面端与 CLI AI 智能体，支持自由接入各大模型","d":"Goose 软件本身完全免费（Apache-2.0 协议），用户需自备模型 API Key 或搭配本地 Ollama 模型使用。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://block.github.io/goose/","s":"check"},
 {"id":"jetbrains-ai-free","c":"tool","n":"JetBrains AI Free","o":"无限基础代码补全，每 30 天赠送 3 个 AI 额度及上下文聊天","d":"JetBrains AI 免费层提供无限代码补全以及每 30 天 3 个 AI 额度（Credits），需要商业版 JetBrains IDE 许可证。","t":"forever","card":false,"cn":false,"v":"2026-12-20","u":"https://www.jetbrains.com/ai/","s":"ok"},
 {"id":"kilo-code","c":"tool","n":"Kilo Code","o":"开源代码助手，提供免费 Auto Free 路由等免费模型调用","d":"扩展与CLI工具本身开源免费，但高级 AI 模型需自带 Key 或购买额度；免费模型每 IP 每小时限 200 次请求。","t":"forever","card":false,"cn":false,"v":"2026-12-18","u":"https://kilo.ai/","s":"check"},
@@ -114,7 +114,7 @@
 {"id":"anthropic-startups","c":"program","n":"Anthropic 初创计划","o":"API 赠金 + 优先速率限制","d":"面向与 Anthropic 合作 VC 投资的初创公司，金额与资格以官方审核为准。","t":"apply","card":null,"cn":false,"v":"2026","u":"https://www.anthropic.com/startups","s":"ok"},
 {"id":"microsoft-for-startups-founders-hub","c":"program","n":"Microsoft for Startups Founders Hub","o":"最高 150,000 美元 Azure 额度与 AI 模型支持","d":"按成长阶段分级发放，注册起步 200 美元，完成企业验证后增加，且无需投资者推荐。","t":"apply","card":false,"cn":false,"v":"2026-12-18","u":"https://www.microsoft.com/en-us/startups","s":"ok"},
 {"id":"huawei-startup-plan","c":"program","n":"华为云初创计划","o":"最低 5000 元至最高 100 万人民币云资源代金券","d":"要求企业成立时间不超过 5 年，未上市且未被上市公司控股，通过审核后获得。","t":"apply","card":false,"cn":true,"v":"2026-12-18","u":"https://startup.huaweicloud.com","s":"ok"},
-{"id":"aliyun-startup-plan","c":"program","n":"阿里云创业者计划","o":"3500 元起步至最高 100 万元上云抵扣金","d":"面向成立 3 年内、无阿里云付费记录的初创企业，支持零成本上云与技术专家支持。","t":"apply","card":false,"cn":true,"v":"2026-12-18","u":"https://startup.aliyun.com/","s":"check"},
+{"id":"aliyun-startup-plan","c":"program","n":"阿里云创业者计划","o":"3500 元起步至最高 100 万元上云抵扣金","d":"面向成立 3 年内、无阿里云付费记录的初创企业，支持零成本上云与技术专家支持。","t":"apply","card":false,"cn":true,"v":"2026-12-26","u":"https://startup.aliyun.com/","s":"ok"},
 {"id":"jetbrains-student","c":"program","n":"JetBrains 学生开发包","o":"免费获取全部 JetBrains IDEs（All Products Pack）","d":"面向通过学校邮箱、学生证等验证的学生，许可证 1 年有效，在读期间可无限续期。","t":"forever","card":false,"cn":true,"v":"2026-12-18","u":"https://www.jetbrains.com/student/","s":"ok"},
 {"id":"aws-activate-founders","c":"program","n":"AWS Activate Founders 创业扶持计划","o":"自筹资金初创企业可申请 $1,000 至 $5,000 赠金","d":"面向无机构投资的自筹资金初创公司，注册后最高可申请 $1,000 至 $5,000 AWS 积分奖励，需满足相关审核条件。","t":"apply","card":true,"cn":false,"v":"2026-12-18","u":"https://aws.amazon.com/startups/credits?nc1=h_ls","s":"ok"},
 {"id":"azure-for-students","c":"program","n":"Microsoft Azure 学生云服务","o":"12 个月内 $100 免费额度及 20+ 项免费云服务","d":"面向全日制大学生的学生云服务计划，提供 $100 额度及多项免费云产品，无需信用卡，符合条件者每年可续签。","t":"apply","card":false,"cn":false,"v":"2026-12-18","u":"https://azure.microsoft.com/en-gb/free/students","s":"ok"},
