@@ -54,12 +54,12 @@ jobs:
         env:
           COMMIT_MSG: ${{ steps.update.outputs.commit_message }}
         run: |
-          if git diff --quiet -- data.json; then
+          if git diff --quiet -- data.json data.en.json; then
             echo "data.json 无变化，跳过提交"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.json
+          git add data.json data.en.json
           git commit -m "${COMMIT_MSG:-data: 每日更新 $(TZ=Asia/Shanghai date +%F)}"
           git push
