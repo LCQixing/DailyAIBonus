@@ -34,6 +34,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_FILE = ROOT / "data.json"
+EN_DATA_FILE = ROOT / "data.en.json"
 
 BJ_TZ = dt.timezone(dt.timedelta(hours=8))
 TODAY = dt.datetime.now(BJ_TZ).date()
@@ -442,6 +443,109 @@ def apply_patch(data, patch):
     if changed:
         new["updated"] = TODAY_S
     return new, changed, report
+
+
+
+# ---------------------------------------------------------------- 英文数据同步
+TEXT_KEYS = ("n", "o", "d")
+EN_MAX_LEN = {"n": 70, "o": 110, "d": 360, "x": 120}
+
+def sync_en_data(zh_before, zh_after, en_data, translate):
+    """把中文数据的当日变动同步到英文数据。
+
+    非文本字段（分类/类型/绑卡/直连/核实日期/链接/状态/截止日）直接复制；
+    新增或文本变化的条目、新增时间线只翻译变化部分（translate 接收
+    {key: 中文} 返回 {key: 英文}）。翻译缺失或超长时抛错，调用方应中止
+    写入，避免中英文悄悄脱节。
+    """
+    en = copy.deepcopy(en_data)
+    before = {it["id"]: it for it in zh_before["items"]}
+    after = {it["id"]: it for it in zh_after["items"]}
+    en_by_id = {it["id"]: it for it in en["items"]}
+
+    # 删除：中文已删的，英文同步删
+    en["items"] = [it for it in en["items"] if it["id"] in after]
+    en_by_id = {it["id"]: it for it in en["items"]}
+
+    to_translate = {}
+    for iid, zh in after.items():
+        old_zh = before.get(iid)
+        cur_en = en_by_id.get(iid)
+        if cur_en is None or old_zh is None:
+            to_translate[iid] = {k: zh[k] for k in TEXT_KEYS}
+            base = {k: zh[k] for k in ITEM_KEYS if k in zh and k not in TEXT_KEYS}
+            if cur_en is None:
+                en["items"].append(base)
+                en_by_id[iid] = base
+            else:
+                cur_en.clear(); cur_en.update(base)
+            continue
+        for k in ITEM_KEYS:
+            if k in TEXT_KEYS or k == "id":
+                continue
+            if k in zh:
+                cur_en[k] = zh[k]
+            else:
+                cur_en.pop(k, None)
+        changed_text = {k: zh[k] for k in TEXT_KEYS if zh[k] != old_zh.get(k)}
+        if changed_text:
+            to_translate[iid] = changed_text
+
+    # 保持与中文相同的条目顺序
+    order = {it["id"]: i for i, it in enumerate(zh_after["items"])}
+    en["items"].sort(key=lambda it: order[it["id"]])
+
+    # 新增时间线（中文里新出现、且英文尚无对应日期+类型的新条目）
+    before_x = {(c["d"], c["k"], c["x"]) for c in zh_before["changes"]}
+    new_changes = [c for c in zh_after["changes"] if (c["d"], c["k"], c["x"]) not in before_x]
+    if new_changes:
+        to_translate["__changes__"] = {str(i): c["x"] for i, c in enumerate(new_changes)}
+
+    if to_translate:
+        translated = translate(to_translate)
+        if not isinstance(translated, dict):
+            raise ValueError("英文翻译结果不是 JSON 对象")
+        for iid, fields in to_translate.items():
+            got = translated.get(iid)
+            if not isinstance(got, dict):
+                raise ValueError(f"英文翻译缺少 {iid}")
+            for k in fields:
+                v = str(got.get(k) or "").strip()
+                limit = EN_MAX_LEN["x" if iid == "__changes__" else k]
+                if not v or "\n" in v or len(v) > limit:
+                    raise ValueError(f"英文翻译 {iid}.{k} 为空、含换行或超过 {limit} 字")
+                if iid == "__changes__":
+                    new_changes[int(k)] = {**new_changes[int(k)], "x": v}
+                else:
+                    en_by_id[iid][k] = v
+        if new_changes:
+            en["changes"] = new_changes + en["changes"]
+            en["changes"].sort(key=lambda c: c["d"], reverse=True)
+
+    en["updated"] = zh_after["updated"]
+    # 最终校验：id 集合与中文一致、文本字段齐全
+    if {it["id"] for it in en["items"]} != set(after):
+        raise ValueError("英文条目 id 集合与中文不一致")
+    for it in en["items"]:
+        for k in TEXT_KEYS:
+            if not str(it.get(k) or "").strip():
+                raise ValueError(f"英文条目 {it['id']} 缺少 {k}")
+    return en
+
+
+def translate_to_english(payload):
+    """用同一个 Gemini 模型只翻译变化字段，返回与 payload 同结构的 dict。"""
+    prompt = (
+        "Translate the Chinese values in this JSON to concise natural English for a "
+        "website listing free AI/cloud benefits. Keep brand/product names, numbers, "
+        "dates, URLs and units unchanged. Keep the exact same JSON structure and keys. "
+        "Limits: n<=70 chars, o<=110, d<=360, timeline x<=120. "
+        "Output only the JSON object, no markdown, no explanation.\n\n"
+        + json.dumps(payload, ensure_ascii=False)
+    )
+    resp, _model = call_gemini(prompt)
+    text, _finish = extract_result(resp)
+    return parse_json_object(text)
 
 
 # ---------------------------------------------------------------- 搜索（Tavily）
@@ -983,6 +1087,11 @@ def main():
                 raise
         new_data, changed, report = apply_patch(data, patch)
         cov_after = vendor_coverage(new_data, vendors)
+        new_en_data = None
+        if changed and EN_DATA_FILE.exists():
+            en_data = json.loads(EN_DATA_FILE.read_text(encoding="utf-8"))
+            new_en_data = sync_en_data(data, new_data, en_data, translate_to_english)
+            log("英文 data.en.json 已同步当日变动")
     except Exception as e:
         log(f"更新失败：{e}")
         write_step_summary(f"## freebie-site 每日更新 {TODAY_S} 失败\n\n```\n{e}\n```\n")
@@ -1009,6 +1118,10 @@ def main():
     out_text = dump_data(new_data)
     json.loads(out_text)  # 必须能被解析
     DATA_FILE.write_bytes(out_text.encode("utf-8"))
+    if new_en_data is not None:
+        en_text = dump_data(new_en_data)
+        json.loads(en_text)
+        EN_DATA_FILE.write_bytes(en_text.encode("utf-8"))
 
     _gh_output(changed="true", commit_message=f"data: 每日更新 {TODAY_S}")
     log(f"已写入 data.json：条目 {len(data['items'])} → {len(new_data['items'])}，"
