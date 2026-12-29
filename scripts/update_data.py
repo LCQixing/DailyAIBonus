@@ -448,7 +448,7 @@ def apply_patch(data, patch):
 
 # ---------------------------------------------------------------- 英文数据同步
 TEXT_KEYS = ("n", "o", "d")
-EN_MAX_LEN = {"n": 70, "o": 110, "d": 360, "x": 120}
+EN_MAX_LEN = {"n": 70, "o": 110, "d": 360, "x": 220}
 
 def sync_en_data(zh_before, zh_after, en_data, translate):
     """把中文数据的当日变动同步到英文数据。
@@ -502,22 +502,35 @@ def sync_en_data(zh_before, zh_after, en_data, translate):
         to_translate["__changes__"] = {str(i): c["x"] for i, c in enumerate(new_changes)}
 
     if to_translate:
-        translated = translate(to_translate)
-        if not isinstance(translated, dict):
-            raise ValueError("英文翻译结果不是 JSON 对象")
-        for iid, fields in to_translate.items():
-            got = translated.get(iid)
-            if not isinstance(got, dict):
-                raise ValueError(f"英文翻译缺少 {iid}")
-            for k in fields:
-                v = str(got.get(k) or "").strip()
-                limit = EN_MAX_LEN["x" if iid == "__changes__" else k]
-                if not v or "\n" in v or len(v) > limit:
-                    raise ValueError(f"英文翻译 {iid}.{k} 为空、含换行或超过 {limit} 字")
-                if iid == "__changes__":
-                    new_changes[int(k)] = {**new_changes[int(k)], "x": v}
-                else:
-                    en_by_id[iid][k] = v
+        # 翻译校验失败时只重译不合格字段（最多再试 2 轮），
+        # 避免一条译文超长就让整次每日更新失败（2026-12-28 事故）。
+        pending = {iid: dict(fields) for iid, fields in to_translate.items()}
+        for _attempt in range(3):
+            if not pending:
+                break
+            translated = translate(pending)
+            if not isinstance(translated, dict):
+                raise ValueError("英文翻译结果不是 JSON 对象")
+            still_bad = {}
+            for iid, fields in pending.items():
+                got = translated.get(iid)
+                if not isinstance(got, dict):
+                    still_bad[iid] = fields
+                    continue
+                for k in fields:
+                    v = " ".join(str(got.get(k) or "").split())
+                    limit = EN_MAX_LEN["x" if iid == "__changes__" else k]
+                    if not v or len(v) > limit:
+                        still_bad.setdefault(iid, {})[k] = fields[k]
+                        continue
+                    if iid == "__changes__":
+                        new_changes[int(k)] = {**new_changes[int(k)], "x": v}
+                    else:
+                        en_by_id[iid][k] = v
+            pending = still_bad
+        if pending:
+            bad = ", ".join(f"{iid}.{k}" for iid, f in pending.items() for k in f)
+            raise ValueError(f"英文翻译重试后仍不合格：{bad}")
         if new_changes:
             en["changes"] = new_changes + en["changes"]
             en["changes"].sort(key=lambda c: c["d"], reverse=True)
@@ -539,7 +552,8 @@ def translate_to_english(payload):
         "Translate the Chinese values in this JSON to concise natural English for a "
         "website listing free AI/cloud benefits. Keep brand/product names, numbers, "
         "dates, URLs and units unchanged. Keep the exact same JSON structure and keys. "
-        "Limits: n<=70 chars, o<=110, d<=360, timeline x<=120. "
+        "Limits: n<=70 chars, o<=110, d<=360, timeline x<=200. "
+        "Keep every value on a single line, no line breaks. "
         "Output only the JSON object, no markdown, no explanation.\n\n"
         + json.dumps(payload, ensure_ascii=False)
     )
