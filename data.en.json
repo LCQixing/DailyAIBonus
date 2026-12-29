@@ -125,6 +125,7 @@
 "changes":[
 {"d":"2026-12-31","x":"OpenHands $100 promotional credits for participating in AI model training ending soon","k":"ending"},
 {"d":"2026-12-31","x":"Tencent Cloud TokenHub new-user trial pack ending (officially may be extended)","k":"ending"},
+{"d":"2026-12-24","x":"Groq free tier chat model limits reduced to 10 RPM and 100 requests per day","k":"down"},
 {"d":"2026-12-24","x":"Groq free tier main chat model quota further reduced to 10 RPM and 100 requests per day","k":"down"},
 {"d":"2026-12-19","x":"Google AI Studio lets eligible accounts publish up to 10 live apps on Cloud Run for free","k":"up"},
 {"d":"2026-12-15","x":"Meta launches the Muse AI agent on iOS in India, with a dedicated WhatsApp VM and a free tier","k":"up"},
