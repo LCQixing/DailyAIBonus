@@ -22,6 +22,7 @@
 from __future__ import annotations
 
 import copy
+import difflib
 import datetime as dt
 import json
 import os
@@ -124,6 +125,7 @@ data.json 记录了 AI 与云服务领域的免费福利：免费 API 额度、�
 - changes 元素：{{"d":"YYYY-MM-DD","x":"中文一句话说明（≤ 50 字）","k":"down|ending|up|move"}}
   down=缩水/下线/加价，ending=即将截止，up=新增/加量/免费，move=迁移/改名/调整
 - ops 最多 12 条；changes 最多 4 条，只记录重大变化，没有就给 []
+- 【当前 data.json】的 changes 时间线里已经记录过的事件，不要换个说法重复添加；同一事件只有出现新的实质进展时才可再记一条，且必须写明新进展。
 - update 时如果已核实到最新信息，把 v 设为 "{{today}}"；add 新增条目的 v 必须写成 "{{today}}"
 
 【当前 data.json】
@@ -419,20 +421,30 @@ def apply_patch(data, patch):
             by_id = {it["id"]: i for i, it in enumerate(new["items"])}
             report["applied"].append({"op": "remove", "id": oid, "reason": reason, "source": source})
 
-    existing_x = {c["x"].strip() for c in new["changes"]}
+    def _norm_change_x(x):
+        return re.sub(r"[\s，。、；：,.!?！？\-_/()（）]+", "", x.lower())
+
+    def _is_duplicate_change(clean, existing):
+        for c in existing:
+            if c["d"] == clean["d"] and c["k"] == clean["k"]:
+                ratio = difflib.SequenceMatcher(
+                    None, _norm_change_x(clean["x"]), _norm_change_x(c["x"])
+                ).ratio()
+                if ratio >= 0.75:
+                    return True
+        return False
     added = []
     for idx, ch in enumerate(chs):
         errs, clean = validate_change(ch)
         if errs:
             report["dropped"].append(f"changes[{idx}]: " + "; ".join(errs))
             continue
-        if clean["x"] in existing_x:
+        if _is_duplicate_change(clean, new["changes"] + added):
             report["skipped_changes"].append(clean)
             continue
         if len(added) >= MAX_CHANGE_ENTRIES:
             report["dropped"].append(f"changes[{idx}]: 超过每日最多 {MAX_CHANGE_ENTRIES} 条，忽略")
             continue
-        existing_x.add(clean["x"])
         added.append(clean)
     if added:
         new["changes"] = added + new["changes"]
